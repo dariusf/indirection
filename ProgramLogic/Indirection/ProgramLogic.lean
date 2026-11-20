@@ -1,8 +1,38 @@
-import Indirection.Base
-import Mathlib.Tactic.Ring
-
-namespace Indirection.ProgramLogic
-
-theorem sq_add (a b : ℕ) : (a + b) ^ 2 = a ^ 2 + 2 * a * b + b ^ 2 := by ring
-
-end Indirection.ProgramLogic
+import Indirection.ProgramLogic.Logic.Fupd
+import Indirection.ProgramLogic.Logic.GHeapWorld
+import Indirection.ProgramLogic.Logic.GhostMap
+import Indirection.ProgramLogic.Heap
+import Indirection.ProgramLogic.HeapLang.Heap
+import Indirection.ProgramLogic.Logic.Inv
+import Indirection.ProgramLogic.HeapLang.Lang
+import Indirection.ProgramLogic.Language
+import Indirection.ProgramLogic.Logic.Mask
+import Indirection.ProgramLogic.Logic.Own
+import Indirection.ProgramLogic.RA.Ag
+import Indirection.ProgramLogic.RA.Auth
+import Indirection.ProgramLogic.RA.AuthMap
+import Indirection.ProgramLogic.RA.AuthSet
+import Indirection.ProgramLogic.RA.Const
+import Indirection.ProgramLogic.Logic.DisjMask
+import Indirection.ProgramLogic.RA.Ex
+import Indirection.ProgramLogic.RA.Frac
+import Indirection.ProgramLogic.RA.LocalUpdate
+import Indirection.ProgramLogic.RA.Map
+import Indirection.ProgramLogic.RA.Nat
+import Indirection.ProgramLogic.RA.Option
+import Indirection.ProgramLogic.RA.Prod
+import Indirection.ProgramLogic.RA.Set
+import Indirection.ProgramLogic.RA.Sum
+import Indirection.ProgramLogic.HeapLang.PureStep
+import Indirection.ProgramLogic.HeapLang.WpRules
+import Indirection.ProgramLogic.HeapLang.Rules
+import Indirection.ProgramLogic.Adequacy
+import Indirection.ProgramLogic.HeapLang.Adequacy
+import Indirection.ProgramLogic.Logic.Sep
+import Indirection.ProgramLogic.HeapLang.Notation
+import Indirection.ProgramLogic.HeapLang.Tactics
+import Indirection.ProgramLogic.Logic.GhostMask
+import Indirection.ProgramLogic.GhostState
+import Indirection.ProgramLogic.Wp
+import Indirection.ProgramLogic.Hoare
+import Indirection.ProgramLogic.HoareDisplay

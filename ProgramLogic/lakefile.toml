@@ -1,11 +1,23 @@
 name = "indirection-program-logic"
 version = "0.1.0"
 defaultTargets = ["ProgramLogic"]
+testDriver = "Test"
 packagesDir = "../.lake/packages"
+
+[leanOptions]
+backward.isDefEq.respectTransparency = false
 
 [[require]]
 name = "indirection"
 path = "../Indirection"
+
+[[require]]
+name = "Autosubst2"
+git = "https://github.com/dariusf/autosubst2"
+
+[[require]]
+name = "Sep"
+git = "https://github.com/dariusf/sep"
 
 [[require]]
 name = "mathlib"
@@ -15,3 +27,7 @@ rev = "v4.35.0"
 [[lean_lib]]
 name = "ProgramLogic"
 roots = ["Indirection.ProgramLogic"]
+
+[[lean_lib]]
+name = "Test"
+globs = ["Test.+"]
