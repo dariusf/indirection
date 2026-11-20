@@ -1,0 +1,12 @@
+name = "examples"
+version = "0.1.0"
+defaultTargets = ["Examples"]
+packagesDir = "../.lake/packages"
+
+[[require]]
+name = "indirection-program-logic"
+path = "../ProgramLogic"
+
+[[lean_lib]]
+name = "Examples"
+globs = ["Examples.+"]

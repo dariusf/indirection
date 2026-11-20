@@ -1,0 +1,17 @@
+name = "indirection-program-logic"
+version = "0.1.0"
+defaultTargets = ["ProgramLogic"]
+packagesDir = "../.lake/packages"
+
+[[require]]
+name = "indirection"
+path = "../Indirection"
+
+[[require]]
+name = "mathlib"
+scope = "leanprover-community"
+rev = "v4.35.0"
+
+[[lean_lib]]
+name = "ProgramLogic"
+roots = ["Indirection.ProgramLogic"]

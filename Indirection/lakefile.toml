@@ -1,0 +1,8 @@
+name = "indirection"
+version = "0.1.0"
+defaultTargets = ["Indirection"]
+packagesDir = "../.lake/packages"
+
+[[lean_lib]]
+name = "Indirection"
+roots = ["Indirection.Base"]
