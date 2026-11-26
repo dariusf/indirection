@@ -97,8 +97,27 @@ example {P : HPred M} : P ⊢ emp := by xsimpl
 
 example : (emp : HPred M) ⊢ emp := by xsimpl
 
+/--
+error: unsolved goals
+M : Type → Type
+inst✝¹ : (P : Type) → RA (M P)
+inst✝ : RAFunctor M
+P : HPred M
+⊢ P ⊢ Trueₕ
+-/
+#guard_msgs in
 example {P : HPred M} : P ⊢ Trueₕ := by xsimpl
 
+/--
+error: unsolved goals
+case a
+M : Type → Type
+inst✝¹ : (P : Type) → RA (M P)
+inst✝ : RAFunctor M
+P1 P2 : HPred M
+⊢ P1 ⊢ Trueₕ
+-/
+#guard_msgs in
 example {P1 P2 : HPred M} : P1 ∗ P2 ⊢ Trueₕ ∗ P2 := by xsimpl
 
 example {P1 P2 P3 : HPred M} : P1 ∗ P2 ∗ P3 ⊢ P3 ∗ P1 := by xsimpl

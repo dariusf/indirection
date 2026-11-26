@@ -62,6 +62,7 @@ theorem lbInv_store_open {l : Loc} {n j : ℤ} {E : Mask} (hj : n ≤ j) :
   hoare_frame hoare_store; intro _
   sl_pull ⌜_⌝; apply sepConj_pure_elim_l; intro _
   grw [← HPred.later_intro (P := lbInv l n), lbInv_intro hj]
+  rfl
 
 theorem store_lb_spec_at {l ι : Loc} {E : Mask} (hι : ι ∈ E) {n j : ℤ} (hj : n ≤ j) :
     (emp : HPred M) ⊢ hoare (inv ι (lbInv l n)) (l ← ↑j) (fun _ => emp) E := by

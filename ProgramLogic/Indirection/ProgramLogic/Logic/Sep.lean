@@ -1,5 +1,6 @@
 import Indirection.Base.Agree
 import Sep.SepLogic
+import Sep.Xsimpl.Core
 import Sep.GrwSepLogic
 import Sep.Reordering
 
@@ -194,6 +195,21 @@ namespace Xsimpl
 
 @[xsimpl_fold] theorem fold_entails (P1 P2 : Generic.HPred M) :
     entails P1 P2 = SepLogic.Entails P1 P2 := rfl
+
+@[xsimpl_unfold_class] theorem unfold_star (P1 P2 : Generic.HPred M) :
+    SepLogic.star P1 P2 = sepConj P1 P2 := rfl
+
+@[xsimpl_unfold_class] theorem unfold_emp :
+    (SepLogic.emp : Generic.HPred M) = empSep := rfl
+
+@[xsimpl_unfold_class] theorem unfold_spure (P : Prop) :
+    (SepLogic.spure P : Generic.HPred M) = prop P := rfl
+
+@[xsimpl_unfold_class] theorem unfold_ex {A : Sort _} (f : A → Generic.HPred M) :
+    SepLogic.ex f = HPred.ex f := rfl
+
+@[xsimpl_unfold_class] theorem unfold_wand (P1 P2 : Generic.HPred M) :
+    SepLogic.wand P1 P2 = wand P1 P2 := rfl
 
 @[xsimpl_unfold_class] theorem unfold_entails (P1 P2 : Generic.HPred M) :
     SepLogic.Entails P1 P2 = entails P1 P2 := rfl
