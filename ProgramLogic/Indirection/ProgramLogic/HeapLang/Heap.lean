@@ -1,5 +1,9 @@
+module
+
 import Indirection.ProgramLogic.Heap
-import Indirection.ProgramLogic.Wp
+public import Indirection.ProgramLogic.Wp
+
+public section
 
 open scoped SepLogic
 

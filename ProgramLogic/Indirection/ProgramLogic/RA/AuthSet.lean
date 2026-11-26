@@ -1,5 +1,9 @@
-import Indirection.ProgramLogic.RA.Set
-import Indirection.ProgramLogic.RA.AuthMap
+module
+
+public import Indirection.ProgramLogic.RA.Set
+public import Indirection.ProgramLogic.RA.AuthMap
+
+public section
 
 namespace Indirection
 

@@ -1,6 +1,10 @@
+module
+
 import Indirection.ProgramLogic.Logic.Own
-import Indirection.ProgramLogic.GhostState
+public import Indirection.ProgramLogic.GhostState
 import Indirection.ProgramLogic.Logic.Sep
+
+public section
 
 open scoped Classical
 open scoped SepLogic
@@ -15,9 +19,9 @@ Ownership of an AuthMap, with AuthMap laws as proof rules.
 section GhostMapGen
 variable {M : Type → Type} [∀ P, RA (M P)] [RAFunctor M] {A : Type} [RA A] [InG M (MapF A)]
 
-def mapAuth (γ : Loc) (σ : RAMap Loc A) : HPred M := own γ (Auth.auth σ)
+@[expose] def mapAuth (γ : Loc) (σ : RAMap Loc A) : HPred M := own γ (Auth.auth σ)
 
-def mapFrag (γ : Loc) (l : Loc) (a : A) : HPred M :=
+@[expose] def mapFrag (γ : Loc) (l : Loc) (a : A) : HPred M :=
   own γ (Auth.frag (RAMap.single l a))
 
 instance timeless_mapAuth {γ : Loc} {σ : RAMap Loc A} :

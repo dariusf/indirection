@@ -1,7 +1,12 @@
-import Indirection.ProgramLogic.RA.Const
-import Indirection.ProgramLogic.RA.Sum
-import Indirection.ProgramLogic.Logic.GHeapWorld
-import Indirection.Base.Own
+module
+
+public import Indirection.ProgramLogic.RA.Const
+public import Indirection.ProgramLogic.RA.Sum
+public import Indirection.ProgramLogic.Logic.GHeapWorld
+public import Indirection.Base.Own
+import Mathlib.Data.Fintype.EquivFin
+
+public section
 
 open scoped SepLogic
 

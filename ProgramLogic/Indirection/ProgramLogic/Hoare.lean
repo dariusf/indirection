@@ -1,4 +1,9 @@
-import Indirection.ProgramLogic.Wp
+module
+
+public import Indirection.ProgramLogic.Wp
+import all Sep.Xsimpl.Core
+
+public section
 
 open scoped SepLogic
 
@@ -15,7 +20,7 @@ namespace Wp
 /-! # Hoare triples -/
 
 /-- The Hoare triple -/
-def hoare (P : HPred M) (e : Expr) (Q : Val → HPred M)
+@[expose] def hoare (P : HPred M) (e : Expr) (Q : Val → HPred M)
     (E : Mask := ⊤) : HPred M :=
   □ (P -∗ wp true E e Q)
 
@@ -33,7 +38,7 @@ local macro_rules
     `(hoare $P $e (fun $v => $Q) $E)
 
 @[app_unexpander hoare]
-def unexpandHoare : Lean.PrettyPrinter.Unexpander
+meta def unexpandHoare : Lean.PrettyPrinter.Unexpander
   | `($_ $P $e $Qf) => do
     let `(fun $v:ident => $Q) := Qf | throw ()
     `({{$P}} $e {{$v. $Q}})

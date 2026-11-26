@@ -1,6 +1,10 @@
-import Indirection.ProgramLogic.RA.Sum
-import Indirection.ProgramLogic.RA.Ex
-import Indirection.ProgramLogic.RA.Ag
+module
+
+public import Indirection.ProgramLogic.RA.Sum
+public import Indirection.ProgramLogic.RA.Ex
+public import Indirection.ProgramLogic.RA.Ag
+
+@[expose] public section
 
 namespace Indirection
 

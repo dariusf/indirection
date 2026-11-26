@@ -1,6 +1,6 @@
 module
 
-public import Indirection.Base.Rec
+import Indirection.Base.Rec
 public import Indirection.Base.Separation
 
 @[expose] public section

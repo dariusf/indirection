@@ -1,4 +1,8 @@
-import Indirection.ProgramLogic.Logic.Fupd
+module
+
+public import Indirection.ProgramLogic.Logic.Fupd
+
+public section
 
 open scoped Classical
 open scoped SepLogic

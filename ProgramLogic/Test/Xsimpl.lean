@@ -1,5 +1,10 @@
-import Indirection.ProgramLogic.Logic.GHeapWorld
+module
+
+public import Indirection.ProgramLogic.Logic.GHeapWorld
 import Sep.FrameInference
+import all Sep.Xsimpl.Core
+
+public section
 
 /-! # xsimpl and HPred -/
 

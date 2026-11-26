@@ -1,5 +1,9 @@
-import Indirection.ProgramLogic.RA.Ex
-import Indirection.ProgramLogic.RA.LocalUpdate
+module
+
+public import Indirection.ProgramLogic.RA.Ex
+public import Indirection.ProgramLogic.RA.LocalUpdate
+
+@[expose] public section
 
 namespace Indirection
 

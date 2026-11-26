@@ -1,4 +1,8 @@
+module
+
 import Indirection.ProgramLogic.Logic.GhostMask
+
+public section
 
 open scoped Classical
 open scoped SepLogic

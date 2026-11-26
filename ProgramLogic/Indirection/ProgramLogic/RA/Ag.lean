@@ -1,7 +1,11 @@
-import Mathlib.Data.Set.Basic
-import Mathlib.Data.Set.Image
+module
+
+public import Mathlib.Data.Set.Basic
+public import Mathlib.Data.Set.Image
 import Indirection.Base.RA
-import Indirection.ProgramLogic.RA.Option
+public import Indirection.ProgramLogic.RA.Option
+
+@[expose] public section
 
 namespace Indirection
 

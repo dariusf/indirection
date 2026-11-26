@@ -1,4 +1,8 @@
-import Indirection.Base.RA
+module
+
+public import Indirection.Base.RA
+
+@[expose] public section
 
 namespace Indirection
 

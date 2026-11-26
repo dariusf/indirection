@@ -1,6 +1,5 @@
 import Examples.LogRel.Lang
 import Sep.FinmapExt
-import Mathlib.Data.Finset.Sort
 import Sep.FmapTactics
 
 open Autosubst2
@@ -36,20 +35,6 @@ theorem fresh_spec (h : Heap) : h.lookup (fresh h) = none :=
 
 theorem fresh_not_live (h : Heap) : ¬ live h (fresh h) := by
   rintro ⟨v, hv⟩; rw [fresh_spec] at hv; simp at hv
-
-def keyList (h : Heap) : List Loc := h.keys.sort (· ≤ ·)
-
-@[simp] theorem mem_keyList {h : Heap} {l : Loc} : l ∈ keyList h ↔ l ∈ h := by
-  rw [keyList, Finset.mem_sort, Finmap.mem_keys]
-
-@[simp] theorem keyList_empty : keyList (∅ : Heap) = [] := by
-  simp [keyList, Finmap.keys_empty]
-
-theorem keyList_nodup (h : Heap) : (keyList h).Nodup := Finset.sort_nodup _ _
-
-theorem keyList_singleton (l : Loc) (x : Option CTm) :
-    keyList (Finmap.singleton l x) = [l] := by
-  rw [keyList, Finmap.keys_singleton, Finset.sort_singleton]
 
 theorem update_eq_single_union {h : Heap} {l : Loc} (x : Option CTm) (hl : l ∉ h) :
     h.insert l x = Finmap.singleton l x ∪ h := by

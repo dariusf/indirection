@@ -1,4 +1,8 @@
+module
+
 import Mathlib.Data.Nat.Notation
+
+public section
 
 namespace Indirection
 
@@ -24,7 +28,7 @@ namespace Language
 
 variable {Expr Val State Ctx : Type} [Language Expr Val State Ctx]
 
-def reducible (e : Expr) (σ : State) : Prop :=
+@[expose] def reducible (e : Expr) (σ : State) : Prop :=
   ∃ e' σ' fs, step e σ e' σ' fs
 
 theorem nonval_iff {e : Expr} :
@@ -38,7 +42,7 @@ theorem nonval_iff {e : Expr} :
     | none => rfl
     | some v => exact absurd (ofVal_toVal hv).symm (h v)
 
-def fills (Ks : List Ctx) (e : Expr) : Expr := Ks.foldr fill e
+@[expose] def fills (Ks : List Ctx) (e : Expr) : Expr := Ks.foldr fill e
 
 theorem fills_step (Ks : List Ctx) {e : Expr} {σ : State} {e' : Expr} {σ' : State}
     {fs : List Expr} (h : step e σ e' σ' fs) :

@@ -1,5 +1,9 @@
-import Indirection.ProgramLogic.RA.Map
-import Indirection.ProgramLogic.RA.Ag
+module
+
+public import Indirection.ProgramLogic.RA.Map
+public import Indirection.ProgramLogic.RA.Ag
+
+public section
 
 namespace Indirection
 

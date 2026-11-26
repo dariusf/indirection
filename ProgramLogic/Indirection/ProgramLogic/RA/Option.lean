@@ -1,4 +1,8 @@
-import Indirection.Base.RA
+module
+
+public import Indirection.Base.RA
+
+public section
 
 namespace Indirection
 
@@ -11,16 +15,16 @@ Makes any RA unital. -/
 namespace OptionRA
 variable {β : Type u} [RA β]
 
-def op : Option β → Option β → Option β
+@[expose] def op : Option β → Option β → Option β
   | none, y => y
   | x, none => x
   | some a, some b => some (a ⬝ b)
 
-def valid : Option β → Prop
+@[expose] def valid : Option β → Prop
   | none => True
   | some b => RA.valid b
 
-def pcore : Option β → Option (Option β)
+@[expose] def pcore : Option β → Option (Option β)
   | none => some none
   | some b => some (RA.pcore b)
 

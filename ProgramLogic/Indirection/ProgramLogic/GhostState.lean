@@ -1,9 +1,13 @@
-import Indirection.ProgramLogic.Logic.Own
-import Indirection.ProgramLogic.Logic.DisjMask
+module
+
+public import Indirection.ProgramLogic.Logic.Own
+public import Indirection.ProgramLogic.Logic.DisjMask
 import Indirection.ProgramLogic.RA.Ag
 import Indirection.ProgramLogic.RA.AuthMap
-import Indirection.ProgramLogic.RA.AuthSet
+public import Indirection.ProgramLogic.RA.AuthSet
 import Indirection.ProgramLogic.RA.Frac
+
+public section
 
 namespace Indirection
 

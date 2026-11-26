@@ -1,4 +1,8 @@
-import Indirection.ProgramLogic.Logic.Own
+module
+
+public import Indirection.ProgramLogic.Logic.Own
+
+public section
 
 open scoped Classical
 open scoped SepLogic

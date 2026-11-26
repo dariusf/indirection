@@ -1,4 +1,8 @@
-import Indirection.ProgramLogic.Hoare
+module
+
+public import Indirection.ProgramLogic.Hoare
+
+public section
 
 namespace Indirection
 
@@ -6,7 +10,7 @@ namespace Indirection
 
 Turns on when the goal is of the form `entails ctx (Wp.hoare … P e Q E)`. -/
 
-section BlockDisplay
+meta section BlockDisplay
 
 open Lean PrettyPrinter Delaborator SubExpr
 

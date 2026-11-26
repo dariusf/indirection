@@ -1,6 +1,10 @@
-import Indirection.ProgramLogic.Logic.Fupd
-import Indirection.Base.Rec
-import Indirection.ProgramLogic.Language
+module
+
+public import Indirection.ProgramLogic.Logic.Fupd
+public import Indirection.Base.Rec
+public import Indirection.ProgramLogic.Language
+
+@[expose] public section
 
 open scoped SepLogic
 

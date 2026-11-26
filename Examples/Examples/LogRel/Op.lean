@@ -1,5 +1,4 @@
 import Examples.LogRel.Heap
-import Mathlib.Logic.Relation
 
 open Autosubst2
 

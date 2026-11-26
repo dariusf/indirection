@@ -1,8 +1,12 @@
-import Indirection.Base.Agree
+module
+
+public import Indirection.Base.Agree
 import Sep.SepLogic
 import Sep.Xsimpl.Core
 import Sep.GrwSepLogic
-import Sep.Reordering
+public import Sep.Reordering
+
+public section
 
 /-! # `HPred` as a separation logic
 

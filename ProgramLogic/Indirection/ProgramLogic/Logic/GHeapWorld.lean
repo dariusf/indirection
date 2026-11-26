@@ -1,5 +1,9 @@
-import Indirection.ProgramLogic.RA.Map
-import Indirection.ProgramLogic.Logic.Sep
+module
+
+public import Indirection.ProgramLogic.RA.Map
+public import Indirection.ProgramLogic.Logic.Sep
+
+public section
 
 /-! # The ghost-heap world -/
 

@@ -1,5 +1,9 @@
-import Indirection.ProgramLogic.Logic.GhostMap
+module
+
+public import Indirection.ProgramLogic.Logic.GhostMap
 import Indirection.ProgramLogic.GhostState
+
+public section
 
 open scoped SepLogic
 

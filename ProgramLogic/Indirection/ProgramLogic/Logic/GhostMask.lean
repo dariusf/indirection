@@ -1,5 +1,9 @@
+module
+
 import Indirection.ProgramLogic.Logic.Own
-import Indirection.ProgramLogic.GhostState
+public import Indirection.ProgramLogic.GhostState
+
+public section
 
 open scoped Classical
 open scoped SepLogic

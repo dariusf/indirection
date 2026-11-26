@@ -1,4 +1,8 @@
-import Indirection.ProgramLogic.RA.Option
+module
+
+public import Indirection.ProgramLogic.RA.Option
+
+@[expose] public section
 
 namespace Indirection
 

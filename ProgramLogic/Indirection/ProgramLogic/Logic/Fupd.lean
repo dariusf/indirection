@@ -1,6 +1,10 @@
-import Indirection.ProgramLogic.Logic.Inv
-import Indirection.ProgramLogic.Logic.GhostMask
+module
+
+public import Indirection.ProgramLogic.Logic.Inv
+public import Indirection.ProgramLogic.Logic.GhostMask
 import Indirection.ProgramLogic.GhostState
+
+public section
 
 open scoped Classical
 open scoped SepLogic
@@ -14,7 +18,7 @@ variable {M : Type → Type} [∀ P, RA (M P)] [RAFunctor M]
 /-! ## The update-except-0 modality -/
 
 /-- The update-except-0 modality -/
-def bupd0 (P : HPred M) : HPred M := |==> (◇ P)
+@[expose] def bupd0 (P : HPred M) : HPred M := |==> (◇ P)
 
 section Bupd0
 variable {P Q X : HPred M}

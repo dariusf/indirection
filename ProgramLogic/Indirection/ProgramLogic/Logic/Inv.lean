@@ -1,8 +1,12 @@
+module
+
 import Indirection.ProgramLogic.Logic.Own
-import Indirection.ProgramLogic.Logic.GhostMap
+public import Indirection.ProgramLogic.Logic.GhostMap
 import Indirection.ProgramLogic.GhostState
 import Indirection.ProgramLogic.RA.AuthSet
 import Indirection.ProgramLogic.Logic.Sep
+
+public section
 
 open scoped Classical
 
@@ -148,7 +152,7 @@ section Inv
 variable [InG M InvF] [InG M RegF]
 
 /-- The invariant assertion -/
-def ownInv (ι : Loc) (P : HPred M) : HPred M :=
+@[expose] def ownInv (ι : Loc) (P : HPred M) : HPred M :=
   ownInvP ι P ∗ regFrag ι
 
 theorem ownInv_dup {ι : Loc} {P : HPred M} :
@@ -170,7 +174,7 @@ syntax:max "inv " term:max ppSpace term:max : term
 macro_rules | `(inv $ι $P) => `(Indirection.ownInv $ι $P)
 
 @[app_unexpander Indirection.ownInv]
-def unexpandOwnInv : Lean.PrettyPrinter.Unexpander
+meta def unexpandOwnInv : Lean.PrettyPrinter.Unexpander
   | `($_ $ι $P) => `(inv $ι $P)
   | _ => throw ()
 

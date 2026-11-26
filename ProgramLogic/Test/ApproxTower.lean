@@ -1,5 +1,8 @@
+module
 
-import Indirection.ProgramLogic.Logic.GHeapWorld
+public import Indirection.ProgramLogic.Logic.GHeapWorld
+
+@[expose] public section
 
 open Indirection
 

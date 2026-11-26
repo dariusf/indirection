@@ -1,9 +1,13 @@
+module
+
 import Mathlib.Data.Rat.Lemmas
 import Mathlib.Order.Basic
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.NormNum
 import Mathlib.Tactic.Ring
-import Indirection.Base.RA
+public import Indirection.Base.RA
+
+public section
 
 namespace Indirection
 

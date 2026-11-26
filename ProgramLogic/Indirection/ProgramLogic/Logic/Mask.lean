@@ -1,6 +1,10 @@
+module
+
 import Mathlib.Data.Set.Finite.Basic
 import Mathlib.Data.Set.Finite.Lattice
-import Indirection.ProgramLogic.Logic.GHeapWorld
+public import Indirection.ProgramLogic.Logic.GHeapWorld
+
+@[expose] public section
 
 namespace Indirection
 

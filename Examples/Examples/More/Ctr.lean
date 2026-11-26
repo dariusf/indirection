@@ -1,6 +1,10 @@
+module
+
 import Mathlib.Data.Nat.Basic
-import Indirection.ProgramLogic.RA.Auth
-import Indirection.ProgramLogic.RA.Nat
+public import Indirection.ProgramLogic.RA.Auth
+public import Indirection.ProgramLogic.RA.Nat
+
+public section
 
 namespace Indirection
 

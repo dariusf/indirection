@@ -1,4 +1,8 @@
-import Indirection.ProgramLogic.Logic.Mask
+module
+
+public import Indirection.ProgramLogic.Logic.Mask
+
+public section
 
 namespace Indirection
 

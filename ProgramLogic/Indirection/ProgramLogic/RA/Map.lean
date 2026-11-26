@@ -1,7 +1,11 @@
-import Mathlib.Data.Finmap
+module
+
+public import Mathlib.Data.Finmap
 import Mathlib.Data.Fintype.EquivFin
-import Indirection.ProgramLogic.RA.Option
-import Indirection.ProgramLogic.RA.LocalUpdate
+public import Indirection.ProgramLogic.RA.Option
+public import Indirection.ProgramLogic.RA.LocalUpdate
+
+@[expose] public section
 
 namespace Indirection
 

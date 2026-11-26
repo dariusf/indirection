@@ -1,7 +1,11 @@
-import Indirection.ProgramLogic.RA.Map
+module
+
+public import Indirection.ProgramLogic.RA.Map
 import Indirection.ProgramLogic.RA.Ex
-import Indirection.ProgramLogic.RA.Ag
-import Indirection.ProgramLogic.RA.Auth
+public import Indirection.ProgramLogic.RA.Ag
+public import Indirection.ProgramLogic.RA.Auth
+
+public section
 
 namespace Indirection
 
