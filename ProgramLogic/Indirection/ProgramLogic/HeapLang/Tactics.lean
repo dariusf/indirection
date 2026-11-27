@@ -54,7 +54,7 @@ elab "hoare_frame " s:term : tactic => withMainContext do
   let gs0 ← getUnsolvedGoals
   let isSpec (g : MVarId) : TacticM Bool := do
     let ty ← instantiateMVars (← g.getType)
-    return ty.getAppFn.isConstOf ``Indirection.entails &&
+    return ty.getAppFn.isConstOf ``Indirection.Entails &&
       ty.appArg!.getAppFn.isConstOf ``Indirection.Wp.hoare
   let some specG ← gs0.findM? isSpec
     | throwError "hoare_frame: no specification goal"
@@ -67,7 +67,7 @@ elab "hoare_frame " s:term : tactic => withMainContext do
   let mut others : List MVarId := []
   for g in gs do
     let ty ← instantiateMVars (← g.getType)
-    if hpre.isNone && ty.getAppFn.isConstOf ``Indirection.entails then hpre := some g
+    if hpre.isNone && ty.getAppFn.isConstOf ``Indirection.Entails then hpre := some g
     else others := others ++ [g]
   let some hpreG := hpre | throwError "hoare_frame: no precondition goal"
   let left ← inferFrame hpreG -- Sep reliance
@@ -83,7 +83,7 @@ open Lean Meta Elab Tactic
 
 private def program (g : MVarId) : MetaM Lean.Expr := do
   let ty := (← instantiateMVars (← g.getType)).consumeMData
-  unless ty.getAppFn.isConstOf ``Indirection.entails && ty.getAppNumArgs ≥ 2 do
+  unless ty.getAppFn.isConstOf ``Indirection.Entails && ty.getAppNumArgs ≥ 2 do
     throwError "hoare_step: the goal is not a triple"
   let rhs := ty.appArg!.consumeMData
   let m := rhs.getAppNumArgs

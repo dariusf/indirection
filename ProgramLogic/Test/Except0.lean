@@ -8,7 +8,7 @@ open scoped Classical
 
 namespace Indirection
 
-section Diamond
+section Except0
 variable {M : Type → Type} [∀ P, RA (M P)] [RAFunctor M]
 
 example {φ : Prop} : ◇ (prop φ : HPred M) ⊢ (prop φ ∨ₕ ▷ Falseₕ) :=
@@ -24,6 +24,6 @@ example {φ : Prop} :
 example {f : ℕ → HPred M} [∀ n, Timeless (f n)] :
     ▷ (HPred.ex f) ⊢ ◇ (HPred.ex f) := later_timeless _
 
-end Diamond
+end Except0
 
 end Indirection

@@ -47,10 +47,10 @@ theorem agreeAt_impl {n : Nat} {P1 P2 Q1 Q2 : HPred M}
   intro k hk
   constructor
   · intro hi k1 hfut hq
-    have hk1 : k1.level ≤ n := Nat.le_trans (necR_ext_level hfut) hk
+    have hk1 : k1.level ≤ n := Nat.le_trans (wExt_level hfut) hk
     exact (h2 k1 hk1).mp (hi k1 hfut ((h1 k1 hk1).mpr hq))
   · intro hi k1 hfut hq
-    have hk1 : k1.level ≤ n := Nat.le_trans (necR_ext_level hfut) hk
+    have hk1 : k1.level ≤ n := Nat.le_trans (wExt_level hfut) hk
     exact (h2 k1 hk1).mpr (hi k1 hfut ((h1 k1 hk1).mp hq))
 
 theorem agreeAt_sep {n : Nat} {P1 P2 Q1 Q2 : HPred M}
@@ -129,7 +129,7 @@ theorem agreeAt_later {n : Nat} {P Q : HPred M}
 
 def agree (P Q : HPred M) : HPred M :=
   ⟨fun k => ∀ k1 : Knot M, k1.level ≤ k.level → (P k1 ↔ Q k1),
-    fun _ _ h hnec k1 hk1 => h k1 (Nat.le_trans hk1 (necR_ext_level hnec))⟩
+    fun _ _ h hnec k1 hk1 => h k1 (Nat.le_trans hk1 (wExt_level hnec))⟩
 
 infix:50 " ≡ₕ " => agree
 
@@ -137,9 +137,9 @@ theorem agree_symm {P Q : HPred M} : (P ≡ₕ Q) ⊢ (Q ≡ₕ P) := fun _ h k1
 
 theorem agree_elim {P Q : HPred M} : ((P ≡ₕ Q) ∗ P) ⊢ Q := by
   rintro k ⟨_, _, ⟨x1, x2, heq, rfl, rfl⟩, h1, h2⟩
-  refine hpred_kext Q (k2 := k) ?_ ((h1 (Knot.mk' x2 (RA.valid_op_right_of_eq heq k.property))
+  refine hpred_rExt Q (k2 := k) ?_ ((h1 (Knot.mk' x2 (RA.valid_op_right_of_eq heq k.property))
     (Nat.le_refl _)).mp h2)
-  exact kext_of_op (z := x1)
+  exact rExt_of_op (z := x1)
     (congrArg (fun y => (⟨k.level, y⟩ : RawKnot M)) (heq.trans (RA.op_comm x1 x2)))
 
 theorem later_agree_elim {P Q : HPred M} :

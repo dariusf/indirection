@@ -51,14 +51,14 @@ variable {M : Type → Type} [∀ P, URA (M P)] [RAFunctor M]
 
 theorem Own_hereditary {a : ∀ n, M (RawPredAt M n)}
     (ha : Coherent a) :
-    hereditary (fun k : Knot M => a k.level ≼ k.resource) := by
-  apply hereditary_of_age_kext
+    Hereditary (fun k : Knot M => a k.level ≼ k.resource) := by
+  apply hereditary_of_age_rExt
   · intro k k' hage h
     obtain ⟨⟨n, x⟩, hv⟩ := k
     cases n with
-    | zero => simp [age, age1] at hage
+    | zero => simp [Age, age1] at hage
     | succ m =>
-      simp only [age, age1] at hage
+      simp only [Age, age1] at hage
       cases hage
       have hmap := RAFunctor.incl_map (·.1) h
       rwa [ha m] at hmap
@@ -78,24 +78,24 @@ theorem Own_mono {a b : ∀ n, M (RawPredAt M n)} {ha : Coherent a} {hb : Cohere
     (h : ∀ n, a n ≼ b n) : Own b hb ⊢ Own a ha :=
   fun k hk => RA.incl_trans (h k.level) hk
 
-theorem valid_hereditary {a : ∀ n, M (RawPredAt M n)}
+theorem hereditary_valid {a : ∀ n, M (RawPredAt M n)}
     (ha : Coherent a) :
-    hereditary (fun k : Knot M => RA.valid (a k.level)) := by
-  apply hereditary_of_age_kext
+    Hereditary (fun k : Knot M => RA.valid (a k.level)) := by
+  apply hereditary_of_age_rExt
   · intro k k1 hage h
     obtain ⟨⟨n, x⟩, hv⟩ := k
     cases n with
-    | zero => simp [age, age1] at hage
+    | zero => simp [Age, age1] at hage
     | succ m =>
-      simp only [age, age1] at hage
+      simp only [Age, age1] at hage
       cases hage
       have hmap := RAFunctor.map_valid (·.1) _ h
       rwa [ha m] at hmap
   · intro k k1 hext h
-    rwa [kext_level hext]
+    rwa [rExt_level hext]
 
 def Valid (a : ∀ n, M (RawPredAt M n)) (ha : Coherent a) : HPred M :=
-  ⟨fun k => RA.valid (a k.level), valid_hereditary ha⟩
+  ⟨fun k => RA.valid (a k.level), hereditary_valid ha⟩
 
 theorem Own_valid {a : ∀ n, M (RawPredAt M n)} {ha : Coherent a} :
     Own a ha ⊢ Valid a ha := by

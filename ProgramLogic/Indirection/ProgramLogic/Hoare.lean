@@ -53,15 +53,15 @@ theorem hoare_intro {R P : HPred M} {e : Expr} {Q : Val → HPred M}
 
 theorem hoare_of_wp {P : HPred M} {e : Expr} {Q : Val → HPred M}
     (h : P ⊢ wp true E e Q) : emp ⊢ hoare P e Q E :=
-  hoare_intro entails_refl (wand_intro_r (entails.trans (entails_of_eq sepConj_emp_l) h))
+  hoare_intro entails_refl (wand_intro_r (Entails.trans (entails_of_eq sepConj_emp_l) h))
 
 theorem hoare_elim {P : HPred M} {e : Expr} {Q : Val → HPred M} :
     (hoare P e Q E ∗ P) ⊢ wp true E e Q :=
-  entails.trans (sepConj_mono persistently_elim entails_refl) wand_elim_l
+  Entails.trans (sepConj_mono persistently_elim entails_refl) wand_elim_l
 
 theorem wp_of_hoare {P : HPred M} {e : Expr} {Q : Val → HPred M}
     (h : emp ⊢ hoare P e Q E) : P ⊢ wp true E e Q :=
-  entails.trans sepConj_emp_l_mpr (entails.trans (sepConj_mono h entails_refl) hoare_elim)
+  Entails.trans sepConj_emp_l_mpr (Entails.trans (sepConj_mono h entails_refl) hoare_elim)
 
 theorem persistent_hoare {P : HPred M} {e : Expr} {Q : Val → HPred M} :
     Persistent (hoare P e Q E) where
@@ -77,7 +77,7 @@ theorem hoare_persistent_ctx {R P : HPred M} {e : Expr} {Q : Val → HPred M}
     · nth_grw 1 [hR]; xsimpl
     · nth_grw 1 [persistent_hoare.intro]; xsimpl
   · apply wand_intro_r
-    exact entails.trans (entails_of_eq (by sep_ac : ((R ∗ hoare (R ∗ P) e Q E) ∗ P)
+    exact Entails.trans (entails_of_eq (by sep_ac : ((R ∗ hoare (R ∗ P) e Q E) ∗ P)
       = (hoare (R ∗ P) e Q E ∗ (R ∗ P)))) hoare_elim
 
 /-! ## 13.1 Structural rules -/
@@ -88,8 +88,8 @@ theorem hoare_conseq {P1 P2 : HPred M} {e : Expr} {Q1 Q2 : Val → HPred M}
     (hQ : ∀ v, Q1 v ⊢ Q2 v) :
     hoare P1 e Q1 E ⊢ hoare P2 e Q2 E :=
   hoare_intro persistent_hoare.intro
-    (wand_intro_r (entails.trans (sepConj_mono entails_refl hP)
-      (entails.trans (hoare_elim) (wp_mono hQ))))
+    (wand_intro_r (Entails.trans (sepConj_mono entails_refl hP)
+      (Entails.trans (hoare_elim) (wp_mono hQ))))
 
 theorem hoare_fupd_conseq {P1 P2 : HPred M} {e : Expr} {Q1 Q2 : Val → HPred M}
     (hP : P2 ⊢ |={E}=> P1)
@@ -106,9 +106,9 @@ theorem hoare_frame {P R : HPred M} {e : Expr} {Φ : Val → HPred M} :
     hoare P e Φ E ⊢ hoare (R ∗ P) e (fun v => R ∗ Φ v) E := by
   apply hoare_intro persistent_hoare.intro
   apply wand_intro_r
-  apply entails.trans (entails_of_eq (by sep_ac : (hoare P e Φ E ∗ (R ∗ P))
+  apply Entails.trans (entails_of_eq (by sep_ac : (hoare P e Φ E ∗ (R ∗ P))
     = (R ∗ (hoare P e Φ E ∗ P))))
-  exact entails.trans (sepConj_mono entails_refl (hoare_elim)) wp_frame
+  exact Entails.trans (sepConj_mono entails_refl (hoare_elim)) wp_frame
 
 /-- For framing ▷ R across a step, which strips a later even when R is not timeless -/
 theorem hoare_frame_step {P R : HPred M} {e : Expr} {Φ : Val → HPred M}
@@ -116,9 +116,9 @@ theorem hoare_frame_step {P R : HPred M} {e : Expr} {Φ : Val → HPred M}
     hoare P e Φ E ⊢ hoare ((▷ R) ∗ P) e (fun v => R ∗ Φ v) E := by
   apply hoare_intro persistent_hoare.intro
   apply wand_intro_r
-  apply entails.trans (entails_of_eq (by sep_ac : (hoare P e Φ E ∗ ((▷ R) ∗ P))
+  apply Entails.trans (entails_of_eq (by sep_ac : (hoare P e Φ E ∗ ((▷ R) ∗ P))
     = ((▷ R) ∗ (hoare P e Φ E ∗ P))))
-  exact entails.trans (sepConj_mono entails_refl (hoare_elim)) (wp_frame_step hnv)
+  exact Entails.trans (sepConj_mono entails_refl (hoare_elim)) (wp_frame_step hnv)
 
 /-- For removing a later from non-timeless invariant contents -/
 theorem hoare_step_fupd {P R : HPred M} {e : Expr} {Φ : Val → HPred M}
@@ -127,10 +127,10 @@ theorem hoare_step_fupd {P R : HPred M} {e : Expr} {Φ : Val → HPred M}
       hoare ((|={E1,E2}=> (▷ (|={E2,E1}=> R))) ∗ P) e (fun v => R ∗ Φ v) E1 := by
   apply hoare_intro persistent_hoare.intro
   apply wand_intro_r
-  apply entails.trans (entails_of_eq (by sep_ac :
+  apply Entails.trans (entails_of_eq (by sep_ac :
     (hoare P e Φ E2 ∗ ((|={E1,E2}=> (▷ (|={E2,E1}=> R))) ∗ P))
       = ((|={E1,E2}=> (▷ (|={E2,E1}=> R))) ∗ (hoare P e Φ E2 ∗ P))))
-  exact entails.trans (sepConj_mono entails_refl (hoare_elim)) (wp_step_fupd hnv h)
+  exact Entails.trans (sepConj_mono entails_refl (hoare_elim)) (wp_step_fupd hnv h)
 
 theorem hoare_ramified {X P1 P2 : HPred M} {e : Expr} {Q1 Q2 : Val → HPred M}
     {R : HPred M}
@@ -138,9 +138,9 @@ theorem hoare_ramified {X P1 P2 : HPred M} {e : Expr} {Q1 Q2 : Val → HPred M}
     (hpre : P2 ⊢ P1 ∗ R)
     (hpost : ∀ v, (Q1 v ∗ R) ⊢ Q2 v) :
     X ⊢ hoare P2 e Q2 E :=
-  entails.trans spec (entails.trans (hoare_frame (R := R))
-    (hoare_conseq (entails.trans hpre (entails_of_eq (sepConj_comm)))
-      (fun v => entails.trans (entails_of_eq (sepConj_comm)) (hpost v))))
+  Entails.trans spec (Entails.trans (hoare_frame (R := R))
+    (hoare_conseq (Entails.trans hpre (entails_of_eq (sepConj_comm)))
+      (fun v => Entails.trans (entails_of_eq (sepConj_comm)) (hpost v))))
 
 @[gcongr]
 theorem hoare_pre {P1 P2 : HPred M} {e : Expr} {Q : Val → HPred M} (hP : P2 ⊢ P1) :
@@ -189,9 +189,9 @@ theorem hoare_pure_sep_l {P : Prop} {R : HPred M} {e : Expr} {Q : Val → HPred 
     (emp : HPred M) ⊢ hoare (⌜P⌝ ∗ R) e Q E :=
   hoare_of_wp (sepConj_pure_elim_l (fun hP => wp_of_hoare (h hP)))
 
-theorem hoare_pre_diamond {P : HPred M} {e : Expr} {Q : Val → HPred M} :
+theorem hoare_pre_except0 {P : HPred M} {e : Expr} {Q : Val → HPred M} :
     hoare P e Q E ⊢ hoare (◇ P) e Q E :=
-  hoare_fupd_conseq fupd_diamond (fun _ => fupd_intro)
+  hoare_fupd_conseq fupd_except0 (fun _ => fupd_intro)
 
 theorem hoare_pre_later {P : HPred M} {e : Expr} {Q : Val → HPred M}
     [Timeless P] :
@@ -201,8 +201,8 @@ theorem hoare_pre_later {P : HPred M} {e : Expr} {Q : Val → HPred M}
 theorem hoare_pre_strip_l {P P' F : HPred M} {e : Expr} {Q : Val → HPred M}
     (hs : P ⊢ ◇ P') :
     hoare (P' ∗ F) e Q E ⊢ hoare (P ∗ F) e Q E :=
-  entails.trans hoare_pre_diamond
-    (hoare_pre (entails.trans (sepConj_mono hs HPred.diamond_intro) diamond_sepConj))
+  Entails.trans hoare_pre_except0
+    (hoare_pre (Entails.trans (sepConj_mono hs HPred.except0_intro) except0_sepConj))
 
 theorem hoare_pre_later_l {P F : HPred M} {e : Expr} {Q : Val → HPred M} [Timeless P] :
     hoare (P ∗ F) e Q E ⊢ hoare ((▷ P) ∗ F) e Q E :=
@@ -213,8 +213,8 @@ theorem hoare_bind_ctx {P : HPred M} {e : Expr} {F : Ctx}
     (h1 : (emp : HPred M) ⊢ {{P}} e {{v. R v}} @ E)
     (h2 : ∀ v, (emp : HPred M) ⊢ {{R v}} (fill F (ofVal (Expr := Expr) v)) {{w. Q w}} @ E) :
     (emp : HPred M) ⊢ {{P}} (fill F e) {{w. Q w}} @ E :=
-  hoare_of_wp (entails.trans (wp_of_hoare h1)
-    (entails.trans (wp_mono (fun v => wp_of_hoare (h2 v))) wp_bind_ctx))
+  hoare_of_wp (Entails.trans (wp_of_hoare h1)
+    (Entails.trans (wp_mono (fun v => wp_of_hoare (h2 v))) wp_bind_ctx))
 
 theorem hoare_bind_ctxs {P : HPred M} {e : Expr} {K : Ctx} {Ks : List Ctx}
     {R : Val → HPred M} {Q : Val → HPred M}
@@ -222,15 +222,15 @@ theorem hoare_bind_ctxs {P : HPred M} {e : Expr} {K : Ctx} {Ks : List Ctx}
     (h2 : ∀ v, (emp : HPred M) ⊢
       {{R v}} (fills (K :: Ks) (ofVal (Expr := Expr) v)) {{w. Q w}} @ E) :
     (emp : HPred M) ⊢ {{P}} (fills (K :: Ks) e) {{w. Q w}} @ E :=
-  hoare_of_wp (entails.trans (wp_of_hoare h1)
-    (entails.trans (wp_mono (fun v => wp_of_hoare (h2 v))) wp_bind_ctxs))
+  hoare_of_wp (Entails.trans (wp_of_hoare h1)
+    (Entails.trans (wp_mono (fun v => wp_of_hoare (h2 v))) wp_bind_ctxs))
 
 theorem hoare_pure_step {P : HPred M} {e e0 : Expr} {Q : Val → HPred M}
     (hnv : toVal e = none)
     (hstep : ∀ σ, step e σ e0 σ [])
     (hdet : ∀ σ e' σ' fs, step e σ e' σ' fs → e' = e0 ∧ σ' = σ ∧ fs = [])
     (h : (emp : HPred M) ⊢ {{P}} e0 {{v. Q v}} @ E) : (emp : HPred M) ⊢ {{P}} e {{v. Q v}} @ E :=
-  hoare_of_wp (entails.trans (wp_of_hoare h) (wp_pure hnv hstep hdet))
+  hoare_of_wp (Entails.trans (wp_of_hoare h) (wp_pure hnv hstep hdet))
 
 theorem hoare_pure_later [Inhabited State] {e e0 : Expr} [PureCtx e e0] {P Q : HPred M}
     {Φ : Val → HPred M}
@@ -260,7 +260,7 @@ theorem hoare_inv_open_l {e : Expr} [inst : Atomic e] {ι : Loc} {P Q : HPred M}
   intro v
   grw [show (C ∗ ((▷ P) ∗ R v)) ⊢ ((C ∗ (▷ P)) ∗ R v) from entails_of_eq (by sep_ac)]
   grw [sepConj_mono wand_elim_l entails_refl]
-  exact entails.trans fupd_frame_r (fupd_mono (entails_of_eq sepConj_emp_l))
+  exact Entails.trans fupd_frame_r (fupd_mono (entails_of_eq sepConj_emp_l))
 
 /-- Invariant opening (and closing) -/
 theorem hoare_inv_open {e : Expr} [Atomic e] {ι : Loc} {P : HPred M}
@@ -274,7 +274,7 @@ theorem hoare_inv_open {e : Expr} [Atomic e] {ι : Loc} {P : HPred M}
 theorem hoare_inv_alloc_l {e : Expr} {P F : HPred M} {Q : Val → HPred M}
     (h : ∀ ι : Loc, (emp : HPred M) ⊢ hoare (ownInv ι P ∗ F) e Q E) :
     (emp : HPred M) ⊢ hoare ((▷ P) ∗ F) e Q E := by
-  refine hoare_of_wp (entails.trans ?_ fupd_wp)
+  refine hoare_of_wp (Entails.trans ?_ fupd_wp)
   grw [sepConj_mono (ownInv_alloc (E := E)) entails_refl]
   grw [fupd_frame_r]
   apply fupd_mono
@@ -296,7 +296,7 @@ theorem hoare_loeb_apply {A : Type} {Pf : A → HPred M} {ef : A → Expr}
     (emp : HPred M) ⊢
       {{(∀ₕ y. hoare (Pf y) (ef y) (Φ y) E) ∗ Pf x}} (ef x) {{v. Φ x v}} @ E :=
   hoare_of_wp
-    (entails.trans (sepConj_mono (HPred.all_elim x) entails_refl) (hoare_elim))
+    (Entails.trans (sepConj_mono (HPred.all_elim x) entails_refl) (hoare_elim))
 
 /-- Löb induction -/
 theorem hoare_loeb {A : Type} {Pf : A → HPred M} {ef : A → Expr}
@@ -308,10 +308,10 @@ theorem hoare_loeb {A : Type} {Pf : A → HPred M} {ef : A → Expr}
     HPred.goedel_loeb (HPred.all_intro (fun x =>
       hoare_intro (loeb_ctx_boxed (HPred.all_intro
           (fun y => (HPred.all_elim y).trans persistent_hoare.intro))) (wand_intro_r
-        (entails.trans (sepConj_mono HPred.and_elim_r entails_refl) (wp_of_hoare (h x))))))
+        (Entails.trans (sepConj_mono HPred.and_elim_r entails_refl) (wp_of_hoare (h x))))))
   intro x
-  exact hoare_of_wp (entails.trans (sepConj_emp_l_mpr)
-    (entails.trans (sepConj_mono hT entails_refl)
+  exact hoare_of_wp (Entails.trans (sepConj_emp_l_mpr)
+    (Entails.trans (sepConj_mono hT entails_refl)
       (wp_of_hoare (hoare_loeb_apply x))))
 
 attribute [irreducible] hoare

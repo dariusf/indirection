@@ -8,7 +8,7 @@ namespace Indirection
 
 /-! ## Block display for triple goals
 
-Turns on when the goal is of the form `entails ctx (Wp.hoare … P e Q E)`. -/
+Turns on when the goal is of the form `Entails ctx (Wp.hoare … P e Q E)`. -/
 
 meta section BlockDisplay
 
@@ -29,7 +29,7 @@ private def isEmpHead (e : Lean.Expr) : Bool :=
   let f := e.getAppFn
   f.isConstOf ``Indirection.empSep
 
-@[delab app.Indirection.entails]
+@[delab app.Indirection.Entails]
 def delabHoareGoal : Delab := do
   guard ((← readThe SubExpr).pos == Pos.root)
   guard (← getPPOption (fun o => o.get pp.hoare.block.name pp.hoare.block.defValue))

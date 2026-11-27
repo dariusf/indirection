@@ -343,7 +343,7 @@ theorem wp_mask_mono {e : Expr} {Φ : Val → HPred M} (h : ∀ ι, ι ∈ E1 �
   have hc : ∀ σ : State, (ownEn (E2 \ E1) ∗ ((stInterp σ : HPred M) ∗ wsat ∗ ownEn E1)) ⊢
       (stInterp σ ∗ wsat ∗ ownEn E2) := by
     intro σ
-    exact entails.trans (entails_of_eq (by sep_ac))
+    exact Entails.trans (entails_of_eq (by sep_ac))
       (sepConj_mono entails_refl (sepConj_mono entails_refl hcomb))
   apply wp_ind; intro W hW e
   apply HPred.all_mono; intro σ
@@ -420,7 +420,7 @@ theorem wp_lift_step {e : Expr} {A : HPred M} {Φ : Val → HPred M}
       grw [later_sepConj_mpr]
       apply HPred.later_mono
       sl_perm (wsat ∗ ownEn E) ∗ (stInterp σ ∗ A)
-      grw [sepConj_mono entails_refl (entails.trans (hbody σ σ' e' fs hstep) bupd0_of_bupd)]
+      grw [sepConj_mono entails_refl (Entails.trans (hbody σ σ' e' fs hstep) bupd0_of_bupd)]
       grw [bupd0_frame]
       exact bupd0_mono (entails_of_eq (by simp only [stepPost]; sep_ac))
     exact hplumb k'' (hpred_mono _ hnec hk)
@@ -477,8 +477,8 @@ theorem wp_pure_frame_later {e e0 : Expr} {P Q : HPred M} {Φ : Val → HPred M}
   intro σ σ' e' fs hstep
   obtain ⟨rfl, rfl, rfl⟩ := hdet σ e' σ' fs hstep
   simp only [forkWPs_nil]
-  exact entails.trans (sepConj_mono entails_refl h)
-    (entails.trans (sepConj_emp_r_mpr) bupd_intro)
+  exact Entails.trans (sepConj_mono entails_refl h)
+    (Entails.trans (sepConj_emp_r_mpr) bupd_intro)
 
 theorem wp_pure {e e0 : Expr} {Φ : Val → HPred M}
     (hnv : toVal e = none)
@@ -490,7 +490,7 @@ theorem wp_pure {e e0 : Expr} {Φ : Val → HPred M}
   intro σ σ' e' fs hstep
   obtain ⟨rfl, rfl, rfl⟩ := hdet σ e' σ' fs hstep
   simp only [forkWPs_nil]
-  exact entails.trans (sepConj_emp_r_mpr) bupd_intro
+  exact Entails.trans (sepConj_emp_r_mpr) bupd_intro
 
 theorem wp_pure_redex [Inhabited State] {e e0 : Expr} [PureCtx e e0] {Φ : Val → HPred M} :
     wp s E e0 Φ ⊢ wp s E e Φ :=
@@ -560,7 +560,7 @@ theorem wp_bind_gen {e : Expr} {K : Expr → Expr} {Φ : Val → HPred M}
             have l1 : k1.level ≤ k.level := necR_level hnec1
             have l2 : k2.level ≤ k1.level := by simpa using necR_level hnec2
             have l2' : k3.level = k2.level := hj2.level_frame hj3
-            have l3 : kc.level ≤ k3.level := necR_ext_level hnec_c
+            have l3 : kc.level ≤ k3.level := wExt_level hnec_c
             have l4 : kd.level ≤ kc.level := necR_level hnec_d
             have l4' : kd2.level = kd.level := hjd.level_frame hjd2
             have l5 : ke.level < kd2.level := laterR_level hlaterE
@@ -611,7 +611,7 @@ theorem wp_atomic {e : Expr} [inst : Atomic e] {Φ : Val → HPred M} :
   grw [sepConj_mono entails_refl (entails_of_eq sepConj_emp_r)]
   refine wp_val_elim.trans ((bupd0_mono ?_).trans bupd0_trans)
   refine fupd_wand_frame.trans (bupd0_mono ?_)
-  exact sepConj_mono entails_refl (entails.trans wp_val sepConj_emp_r_mpr)
+  exact sepConj_mono entails_refl (Entails.trans wp_val sepConj_emp_r_mpr)
 
 end Wp
 

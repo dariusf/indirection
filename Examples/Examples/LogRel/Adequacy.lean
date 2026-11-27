@@ -17,7 +17,7 @@ section Adequacy
 variable {M : Type → Type} [∀ P, RA (M P)] [RAFunctor M]
 
 theorem exists_aged {k : Knot M} (h : 0 < k.level) :
-    ∃ k' : Knot M, age k k' ∧ k'.level + 1 = k.level := by
+    ∃ k' : Knot M, Age k k' ∧ k'.level + 1 = k.level := by
   obtain ⟨⟨n, φ⟩, hv⟩ := k
   cases n with
   | zero => simp at h

@@ -38,7 +38,7 @@ private theorem wp_step_fork_frame {e : Expr} {σ : State} {e1 : Expr} {σ1 : St
       bupd0_frame.trans <| bupd0_mono <|
         (sepConj_mono HPred.later_intro HPred.and_elim_r).trans stepPreserve_frame
   obtain ⟨kw1, hlev1, hRB⟩ := bupd0_extract_level (hBodyR k hk) (by rw [hlev]; omega)
-  have hInner := hRB e1 σ1 fs kw1 (necR_ext_refl kw1) hstep
+  have hInner := hRB e1 σ1 fs kw1 (wExt_refl kw1) hstep
   obtain ⟨kw2, hlev2, hProd⟩ := bupd_later_bupd0_extract hInner (by rw [hlev1]; exact hlev)
   exact ⟨kw2, hlev2, hProd⟩
 
@@ -77,7 +77,7 @@ theorem poolWP_step {T T' : List Expr} {σ σ' : State}
       obtain ⟨k', hlev', hProd⟩ :=
         wp_step_fork_frame (Φ := Φ) (R := forkWPs (wp s) ts2) hs (E0 k hk) hlev
       refine ⟨k', hlev', ?_⟩
-      exact (entails.trans
+      exact (Entails.trans
         (show _ ⊢ (stInterp σ' ∗ wsat ∗ ownEn ⊤) ∗ (wp s ⊤ e' Φ ∗ (forkWPs (wp s) ts2 ∗ forkWPs (wp s) fs))
           from entails_of_eq (by sep_ac))
         (sepConj_mono entails_refl

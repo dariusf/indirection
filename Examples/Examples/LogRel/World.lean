@@ -74,7 +74,7 @@ theorem cellsOf_elim {R : CTm × CTm → HPred M} {T : RAMap Loc (Ag Loc)} {h1 h
     (hv1 : liveVal h1 l1 v1)
     (hv2 : liveVal h2 l2 v2) :
     (▷ (R (v1, v2))) k :=
-  h l1 l2 v1 v2 k (necR_ext_refl k) ⟨ht, hv1, hv2⟩
+  h l1 l2 v1 v2 k (wExt_refl k) ⟨ht, hv1, hv2⟩
 
 omit [InG M TieF] in
 theorem cellsOf_intro {R : CTm × CTm → HPred M} {T : RAMap Loc (Ag Loc)} {h1 h2 : Heap}
@@ -348,7 +348,7 @@ theorem heap_sat_alloc {R : CTm × CTm → HPred M} {h1 h2 : Heap} {l1 l2 : Loc}
         (cellsOf R T h1 h2 ∗ ▷ (R (v1, v2)))) := by
     grw [show ((tieAuth (M := M) T ∗ cellsOf R T h1 h2) ∗ ▷ (R (v1, v2))) =
       (tieAuth (M := M) T ∗ (cellsOf R T h1 h2 ∗ ▷ (R (v1, v2)))) from by sep_ac]
-    exact entails.trans (sepConj_mono (tieAuth_alloc (l2 := l2) hnone) entails_refl)
+    exact Entails.trans (sepConj_mono (tieAuth_alloc (l2 := l2) hnone) entails_refl)
       bupd_frame_r
   refine bupd_mono (fun k' hk' => ?_) k (hstep k hk)
   have hperm : ((tieAuth (M := M) (T.insert l1 (Ag.mk l2)) ∗ tied l1 l2) ∗

@@ -22,25 +22,25 @@ variable {M : Type → Type} [∀ P, RA (M P)] [RAFunctor M]
 section Bupd0
 variable {P Q X : HPred M}
 
-theorem bupd0_intro : P ⊢ bupd0 P := entails.trans HPred.diamond_intro bupd_intro
+theorem bupd0_intro : P ⊢ bupd0 P := Entails.trans HPred.except0_intro bupd_intro
 
-theorem bupd0_of_bupd : (|==> P) ⊢ bupd0 P := bupd_mono HPred.diamond_intro
+theorem bupd0_of_bupd : (|==> P) ⊢ bupd0 P := bupd_mono HPred.except0_intro
 
 @[gcongr]
-theorem bupd0_mono (h : P ⊢ Q) : bupd0 P ⊢ bupd0 Q := bupd_mono (HPred.diamond_mono h)
+theorem bupd0_mono (h : P ⊢ Q) : bupd0 P ⊢ bupd0 Q := bupd_mono (HPred.except0_mono h)
 
 theorem agreeAt_bupd0 {n : ℕ} (h : AgreeAt n P Q) : AgreeAt n (bupd0 P) (bupd0 Q) :=
   agreeAt_bupd (agreeAt_or agreeAt_refl h)
 
 theorem bupd0_bupd : bupd0 (|==> P) ⊢ bupd0 P :=
-  entails.trans (bupd_mono diamond_bupd) bupd_trans
+  Entails.trans (bupd_mono except0_bupd) bupd_trans
 
 theorem bupd0_trans : bupd0 (bupd0 P) ⊢ bupd0 P :=
-  entails.trans (bupd0_bupd (P := ◇ P)) (bupd_mono (entails_of_eq HPred.diamond_idem))
+  Entails.trans (bupd0_bupd (P := ◇ P)) (bupd_mono (entails_of_eq HPred.except0_idem))
 
 theorem bupd0_frame : (Q ∗ bupd0 P) ⊢ bupd0 (Q ∗ P) :=
-  entails.trans bupd_frame_l
-    (bupd_mono (entails.trans (sepConj_mono HPred.diamond_intro entails_refl) diamond_sepConj))
+  Entails.trans bupd_frame_l
+    (bupd_mono (Entails.trans (sepConj_mono HPred.except0_intro entails_refl) except0_sepConj))
 
 /-- The main benefit over bupd is we may always assume the level is positive -/
 theorem bupd0_extract_level {k : Knot M} (h : bupd0 X k) (hpos : k.level ≠ 0) :
@@ -166,18 +166,18 @@ theorem fupd_wand_frame {R : HPred M} :
     ((R ∗ wsat ∗ ownEn E1) ∗ (|={E1,E2}=> P)) ⊢ bupd0 ((R ∗ wsat (M := M) ∗ ownEn E2) ∗ P) := by
   sl_perm R ∗ ((|={E1,E2}=> P) ∗ wsat ∗ ownEn E1)
   grw [sepConj_mono entails_refl fupd_wand]
-  exact entails.trans bupd0_frame (bupd0_mono (entails_of_eq (by sep_ac)))
+  exact Entails.trans bupd0_frame (bupd0_mono (entails_of_eq (by sep_ac)))
 
 theorem bupd_fupd : (|==> P) ⊢ |={E}=> P := by
   refine fupd_of_wand (bupd_frame_r.trans (bupd_mono ?_))
   exact (show (P ∗ (wsat ∗ ownEn E)) ⊢
-    (wsat (M := M) ∗ (ownEn E ∗ P)) from entails_of_eq (by sep_ac)).trans HPred.diamond_intro
+    (wsat (M := M) ∗ (ownEn E ∗ P)) from entails_of_eq (by sep_ac)).trans HPred.except0_intro
 
 theorem fupd_intro : P ⊢ |={E}=> P := bupd_intro.trans bupd_fupd
 
 @[gcongr]
 theorem fupd_mono (h : P ⊢ Q) : (|={E1,E2}=> P) ⊢ |={E1,E2}=> Q :=
-  wand_mono entails_refl (bupd_mono (HPred.diamond_mono
+  wand_mono entails_refl (bupd_mono (HPred.except0_mono
     (sepConj_mono entails_refl (sepConj_mono entails_refl h))))
 
 theorem fupd_trans : (|={E1,E2}=> |={E2,E3}=> P) ⊢ |={E1,E3}=> P := by
@@ -193,9 +193,9 @@ theorem fupd_frame_r : ((|={E1,E2}=> P) ∗ Q) ⊢ |={E1,E2}=> (P ∗ Q) := by
   refine (sepConj_mono fupd_wand entails_refl).trans ?_
   refine bupd_frame_r.trans ?_
   refine bupd_mono ?_
-  refine (sepConj_mono entails_refl HPred.diamond_intro).trans ?_
-  refine diamond_sepConj.trans ?_
-  exact HPred.diamond_mono (entails_of_eq (by sep_ac))
+  refine (sepConj_mono entails_refl HPred.except0_intro).trans ?_
+  refine except0_sepConj.trans ?_
+  exact HPred.except0_mono (entails_of_eq (by sep_ac))
 
 theorem fupd_frame_l : (Q ∗ (|={E1,E2}=> P)) ⊢ |={E1,E2}=> (Q ∗ P) := by
   refine (entails_of_eq sepConj_comm).trans ?_
@@ -213,9 +213,9 @@ theorem fupd_mask_frame (hd1 : Mask.Disj E1 E) (hd2 : Mask.Disj E2 E) :
   refine (sepConj_mono fupd_wand entails_refl).trans ?_
   refine bupd_frame_r.trans ?_
   refine bupd_mono ?_
-  refine (sepConj_mono entails_refl HPred.diamond_intro).trans ?_
-  refine diamond_sepConj.trans ?_
-  refine HPred.diamond_mono ?_
+  refine (sepConj_mono entails_refl HPred.except0_intro).trans ?_
+  refine except0_sepConj.trans ?_
+  refine HPred.except0_mono ?_
   refine (show ((wsat (M := M) ∗ (ownEn E2 ∗ P)) ∗ ownEn E) ⊢
     (wsat ∗ ((ownEn E2 ∗ ownEn E) ∗ P)) from entails_of_eq (by sep_ac)).trans ?_
   exact sepConj_mono entails_refl (sepConj_mono (ownMask_combine hd2) entails_refl)
@@ -229,14 +229,14 @@ theorem fupd_mask_mono (h : ∀ ι, ι ∈ E1 → ι ∈ E2) : (|={E1}=> P) ⊢ 
 theorem fupd_elim (h : Q ⊢ |={E2,E3}=> P) : (|={E1,E2}=> Q) ⊢ |={E1,E3}=> P :=
   (fupd_mono h).trans fupd_trans
 
-theorem fupd_diamond : (◇ P) ⊢ |={E}=> P := by
+theorem fupd_except0 : (◇ P) ⊢ |={E}=> P := by
   refine fupd_of_wand ?_
-  refine (sepConj_mono entails_refl HPred.diamond_intro).trans ?_
-  refine diamond_sepConj.trans ?_
-  exact (HPred.diamond_mono (entails_of_eq (by sep_ac))).trans bupd_intro
+  refine (sepConj_mono entails_refl HPred.except0_intro).trans ?_
+  refine except0_sepConj.trans ?_
+  exact (HPred.except0_mono (entails_of_eq (by sep_ac))).trans bupd_intro
 
 theorem fupd_timeless [Timeless P] : (▷ P) ⊢ |={E}=> P :=
-  (later_timeless P).trans fupd_diamond
+  (later_timeless P).trans fupd_except0
 
 theorem fupd_intro_mask (h : ∀ ι, ι ∈ E2 → ι ∈ E1) :
     (emp : HPred M) ⊢ |={E1,E2}=> |={E2,E1}=> emp := by
@@ -247,12 +247,12 @@ theorem fupd_intro_mask (h : ∀ ι, ι ∈ E2 → ι ∈ E1) :
   rw [hE] at hc hs
   have hclose : ownEn (M := M) (E1 \ E2) ⊢ |={E2,E1}=> emp := by
     refine fupd_of_wand ?_
-    refine entails.trans ?_ (HPred.diamond_intro.trans bupd_intro)
+    refine Entails.trans ?_ (HPred.except0_intro.trans bupd_intro)
     refine (show (ownEn (E1 \ E2) ∗ (wsat ∗ ownEn E2)) ⊢
       (wsat (M := M) ∗ (ownEn E2 ∗ ownEn (E1 \ E2))) from entails_of_eq (by sep_ac)).trans ?_
     exact sepConj_mono entails_refl (hc.trans sepConj_emp_r_mpr)
   refine fupd_of_wand ?_
-  refine entails.trans ?_ (HPred.diamond_intro.trans bupd_intro)
+  refine Entails.trans ?_ (HPred.except0_intro.trans bupd_intro)
   refine sep_weaken_l.trans ?_
   exact sepConj_mono entails_refl (hs.trans (sepConj_mono entails_refl hclose))
 
@@ -326,9 +326,9 @@ theorem ownInv_alloc_fresh (F : Finset Loc) :
   refine (sepConj_mono (ownInvP_alloc ((RASet.ofList S).keys ∪ F)) entails_refl).trans ?_
   refine bupd_frame_r.trans ?_
   refine (bupd_mono (entails_of_eq sepConj_ex_r)).trans ?_
-  refine entails.trans ?_ bupd_trans
+  refine Entails.trans ?_ bupd_trans
   refine bupd_mono (HPred.ex_elim (fun ι => ?_))
-  refine entails.trans sepConj_assoc_mp (sepConj_pure_elim_l (fun hι => ?_))
+  refine Entails.trans sepConj_assoc_mp (sepConj_pure_elim_l (fun hι => ?_))
   rw [Finset.mem_union, not_or] at hι
   have hfresh : (RASet.ofList S).lookup ι = none :=
     Finmap.lookup_eq_none.mpr (fun hmem => hι.1 (Finmap.mem_keys.mpr hmem))
@@ -345,7 +345,7 @@ theorem ownInv_alloc_fresh (F : Finset Loc) :
   sl_perm ((((regAuth (M := M) (RASet.ofList (ι :: S)) ∗ ownDis (Mask.fresh (ι :: S))) ∗
       (((ownInvP ι P ∗ (▷ P)) ∗ ownDis {ι}) ∗ wsatList S)) ∗
      (ownEn E ∗ (ownInvP ι P ∗ regFrag ι))))
-  grw [← bupd_intro, ← HPred.diamond_intro]
+  grw [← bupd_intro, ← HPred.except0_intro]
   refine sepConj_mono ?_ ?_
   · refine wsat_intro (ι :: S) (sepConj_mono entails_refl ?_)
     exact sepConj_mono invSlot_closed entails_refl

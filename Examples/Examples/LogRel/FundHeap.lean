@@ -11,8 +11,8 @@ namespace LogRel
 variable {M : Type → Type} [∀ P, RA (M P)] [RAFunctor M] [InG M TieF]
 
 theorem V_rel_unit : Trueₕ ⊢ V_rel (M := M) (unit, unit) := by
-  refine entails.trans persistently_emp
-    (entails.trans (persistently_mono ?_) (fun _ hb => V_rel_intro_lam hb))
+  refine Entails.trans persistently_emp
+    (Entails.trans (persistently_mono ?_) (fun _ hb => V_rel_intro_lam hb))
   refine HPred.all_intro (fun u1 => HPred.all_intro (fun u2 => HPred.impl_intro_r ?_))
   intro k hk
   obtain ⟨_, hu1, hu2⟩ := hk
@@ -24,8 +24,8 @@ theorem V_rel_unit : Trueₕ ⊢ V_rel (M := M) (unit, unit) := by
     fun _ => hfuse2 ▸ ⟨Ectx.hole, _, _, base_step.beta hu2, rfl, rfl⟩
   have key : Trueₕ ⊢
       ((▷ V_rel (M := M) (u1, u2)) -∗ Rpre V_rel (.app unit u1) (.app unit u2)) := by
-    refine wand_intro_r (entails.trans ?_ (R_rel_red_both step1 step2))
-    exact entails.trans sep_weaken_l (HPred.later_mono compat_val_closed)
+    refine wand_intro_r (Entails.trans ?_ (R_rel_red_both step1 step2))
+    exact Entails.trans sep_weaken_l (HPred.later_mono compat_val_closed)
   exact key k trivial
 
 theorem heap_sat_tied_elim {R : CTm × CTm → HPred M} {h1 h2 : Heap} {l1 l2 : Loc}
@@ -175,12 +175,12 @@ theorem compat_ectx_deref {E1 E2 : Ectx} :
     obtain ⟨w2, hr2⟩ := hin2
     have hlater : (▷ V_rel (M := M) (w1, w2)) k := cellsOf_elim hcells ht hr1 hr2
     have hKh : (K_rel (M := M) E1 E2 ∗ heap_sat_gen V_rel h1 h2) k :=
-      entails.trans (sepConj_mono_l sep_weaken_r) entails_refl k hk
+      Entails.trans (sepConj_mono_l sep_weaken_r) entails_refl k hk
     refine O_rel_red_both (contextual_step_plug E1 (base_step.deref hr1))
       (contextual_step_plug E2 (base_step.deref hr2)) ?_
     intro w hlt
-    have hfw : necR_ext k w := necR_ext_of_necR (Plus.toStar hlt)
-    refine entails.trans (Persistent.and_sep persistent_V_rel) (entails.trans
+    have hfw : WExt k w := wExt_of_necR (Plus.toStar hlt)
+    refine Entails.trans (Persistent.and_sep persistent_V_rel) (Entails.trans
       (entails_of_eq (show ((K_rel (M := M) E1 E2 ∗ heap_sat_gen V_rel h1 h2) ∗
           V_rel (M := M) (w1, w2)) =
         ((K_rel (M := M) E1 E2 ∗ V_rel (w1, w2)) ∗ heap_sat_gen V_rel h1 h2) from by sep_ac))
@@ -190,8 +190,8 @@ theorem compat_ectx_deref {E1 E2 : Ectx} :
 theorem compat_deref {n} {e1 e2 : Tm n} :
     E_rel_o (M := M) e1 e2 ⊢ E_rel_o (.deref e1) (.deref e2) := by
   refine E_rel_o_intro (fun γ1 γ2 => ?_)
-  refine entails.trans E_rel_o_elim (E_rel_intro (fun E1 E2 h1 h2 => ?_))
-  exact entails.trans (sepConj_mono_l (sepConj_mono_r compat_ectx_deref)) E_rel_elimO
+  refine Entails.trans E_rel_o_elim (E_rel_intro (fun E1 E2 h1 h2 => ?_))
+  exact Entails.trans (sepConj_mono_l (sepConj_mono_r compat_ectx_deref)) E_rel_elimO
 
 theorem compat_ectx_free {E1 E2 : Ectx} :
     K_rel (M := M) E1 E2 ⊢ K_rel (Ectx.freeE E1) (Ectx.freeE E2) := by
@@ -218,20 +218,20 @@ theorem compat_ectx_free {E1 E2 : Ectx} :
       exact (O_rel_stuck hnv1 hns1 hnv2 hns2) k trivial
     have hin2 : live h2 l2 := (hwf.2.2 l1 l2 ht).mp hin1
     have hKh : (K_rel (M := M) E1 E2 ∗ heap_sat_gen V_rel h1 h2) k :=
-      entails.trans (sepConj_mono_l sep_weaken_r) entails_refl k hk
+      Entails.trans (sepConj_mono_l sep_weaken_r) entails_refl k hk
     refine O_rel_red_both (contextual_step_plug E1 (base_step.free hin1))
       (contextual_step_plug E2 (base_step.free hin2)) ?_
     intro w hlt
-    have hfw : necR_ext k w := necR_ext_of_necR (Plus.toStar hlt)
-    refine entails.trans (Persistent.and_sep persistent_tied) (entails.trans
+    have hfw : WExt k w := wExt_of_necR (Plus.toStar hlt)
+    refine Entails.trans (Persistent.and_sep persistent_tied) (Entails.trans
       (entails_of_eq (show ((K_rel (M := M) E1 E2 ∗ heap_sat_gen V_rel h1 h2) ∗ tied l1 l2) =
         (K_rel (M := M) E1 E2 ∗ (heap_sat_gen V_rel h1 h2 ∗ tied l1 l2)) from by sep_ac))
       ?_) w ⟨hpred_mono (K_rel (M := M) E1 E2 ∗ heap_sat_gen V_rel h1 h2) hfw hKh,
         hpred_mono (tied (M := M) l1 l2) hfw htie⟩
-    refine entails.trans (sepConj_mono_r heap_sat_free) ?_
-    refine entails.trans (sepConj_mono_l
-      (entails.trans sepConj_emp_l_mpr (sepConj_mono_l V_rel_unit))) ?_
-    exact entails.trans (entails_of_eq
+    refine Entails.trans (sepConj_mono_r heap_sat_free) ?_
+    refine Entails.trans (sepConj_mono_l
+      (Entails.trans sepConj_emp_l_mpr (sepConj_mono_l V_rel_unit))) ?_
+    exact Entails.trans (entails_of_eq
       (show ((V_rel (M := M) (unit, unit) ∗ K_rel E1 E2) ∗
           heap_sat_gen (M := M) V_rel (h1.insert l1 none) (h2.insert l2 none)) =
         ((K_rel (M := M) E1 E2 ∗ V_rel (unit, unit)) ∗
@@ -241,8 +241,8 @@ theorem compat_ectx_free {E1 E2 : Ectx} :
 theorem compat_free {n} {e1 e2 : Tm n} :
     E_rel_o (M := M) e1 e2 ⊢ E_rel_o (.free e1) (.free e2) := by
   refine E_rel_o_intro (fun γ1 γ2 => ?_)
-  refine entails.trans E_rel_o_elim (E_rel_intro (fun E1 E2 h1 h2 => ?_))
-  exact entails.trans (sepConj_mono_l (sepConj_mono_r compat_ectx_free)) E_rel_elimO
+  refine Entails.trans E_rel_o_elim (E_rel_intro (fun E1 E2 h1 h2 => ?_))
+  exact Entails.trans (sepConj_mono_l (sepConj_mono_r compat_ectx_free)) E_rel_elimO
 
 theorem compat_ectx_update2 {E1 E2 : Ectx} {w1 w2 : CTm}
     {hvw1 : IsValue w1} {hvw2 : IsValue w2} :
@@ -274,28 +274,28 @@ theorem compat_ectx_update2 {E1 E2 : Ectx} {w1 w2 : CTm}
       exact (O_rel_stuck hnv1 hns1 hnv2 hns2) k trivial
     have hin2 : live hh2 l2 := (hwf.2.2 l1 l2 ht).mp hin1
     have hKh : (K_rel (M := M) E1 E2 ∗ heap_sat_gen V_rel hh1 hh2) k :=
-      entails.trans (sepConj_mono_l (entails.trans sep_weaken_r sep_weaken_l))
+      Entails.trans (sepConj_mono_l (Entails.trans sep_weaken_r sep_weaken_l))
         entails_refl k hk
     refine O_rel_red_both (contextual_step_plug E1 (base_step.update hin1 hval1))
       (contextual_step_plug E2 (base_step.update hin2 hval2)) ?_
     intro w hlt
-    have hfw : necR_ext k w := necR_ext_of_necR (Plus.toStar hlt)
+    have hfw : WExt k w := wExt_of_necR (Plus.toStar hlt)
     have hbase : ((K_rel (M := M) E1 E2 ∗ heap_sat_gen V_rel hh1 hh2) ∗ tied l1 l2) w :=
       Persistent.and_sep persistent_tied w
         ⟨hpred_mono (K_rel (M := M) E1 E2 ∗ heap_sat_gen V_rel hh1 hh2) hfw hKh,
           hpred_mono (tied (M := M) l1 l2) hfw htie⟩
-    refine entails.trans (Persistent.and_sep persistent_V_rel) (entails.trans
+    refine Entails.trans (Persistent.and_sep persistent_V_rel) (Entails.trans
       (entails_of_eq (show (((K_rel (M := M) E1 E2 ∗ heap_sat_gen V_rel hh1 hh2) ∗
           tied l1 l2) ∗ V_rel (M := M) (v1, v2)) =
         (K_rel (M := M) E1 E2 ∗ (heap_sat_gen V_rel hh1 hh2 ∗
           (tied l1 l2 ∗ V_rel (v1, v2)))) from by sep_ac)) ?_) w
       ⟨hbase, hpred_mono (V_rel (M := M) (v1, v2)) hfw hv⟩
-    refine entails.trans (sepConj_mono_r (sepConj_mono_r
+    refine Entails.trans (sepConj_mono_r (sepConj_mono_r
       (sepConj_mono_r HPred.later_intro))) ?_
-    refine entails.trans (sepConj_mono_r heap_sat_update) ?_
-    refine entails.trans (sepConj_mono_l
-      (entails.trans sepConj_emp_l_mpr (sepConj_mono_l V_rel_unit))) ?_
-    exact entails.trans (entails_of_eq
+    refine Entails.trans (sepConj_mono_r heap_sat_update) ?_
+    refine Entails.trans (sepConj_mono_l
+      (Entails.trans sepConj_emp_l_mpr (sepConj_mono_l V_rel_unit))) ?_
+    exact Entails.trans (entails_of_eq
       (show ((V_rel (M := M) (unit, unit) ∗ K_rel E1 E2) ∗
           heap_sat_gen (M := M) V_rel (hh1.insert l1 (some v1))
             (hh2.insert l2 (some v2))) =
@@ -309,29 +309,29 @@ theorem compat_ectx_update1 {E1 E2 : Ectx} {e1' e2' : CTm} :
   refine K_rel_intro (fun v1 v2 hh1 hh2 => ?_)
   intro k hk
   obtain ⟨hval1, hval2⟩ := V_rel_isValue (sep_weaken_l k (sep_weaken_r k hk))
-  refine entails.trans (sepConj_mono_l (entails_of_eq
+  refine Entails.trans (sepConj_mono_l (entails_of_eq
     (show ((K_rel (M := M) E1 E2 ∗ E_rel e1' e2') ∗ V_rel (M := M) (v1, v2)) =
       (E_rel (M := M) e1' e2' ∗ (V_rel (v1, v2) ∗ K_rel E1 E2)) from by sep_ac))) ?_ k hk
-  exact entails.trans (sepConj_mono_l (sepConj_mono_r
+  exact Entails.trans (sepConj_mono_l (sepConj_mono_r
     (compat_ectx_update2 (hvw1 := hval1) (hvw2 := hval2)))) E_rel_elimO
 
 theorem compat_update {n} {e1 e2 e1' e2' : Tm n} :
     (E_rel_o (M := M) e1 e2 ∗ E_rel_o e1' e2') ⊢
       E_rel_o (.update e1 e1') (.update e2 e2') := by
   refine E_rel_o_intro (fun γ1 γ2 => ?_)
-  refine entails.trans (sepConj_mono_r G_rel_dup) ?_
-  refine entails.trans (entails_of_eq
+  refine Entails.trans (sepConj_mono_r G_rel_dup) ?_
+  refine Entails.trans (entails_of_eq
     (show ((E_rel_o (M := M) e1 e2 ∗ E_rel_o e1' e2') ∗ (G_rel γ1 γ2 ∗ G_rel γ1 γ2)) =
       ((E_rel_o (M := M) e1 e2 ∗ G_rel γ1 γ2) ∗ (E_rel_o e1' e2' ∗ G_rel γ1 γ2))
         from by sep_ac)) ?_
-  refine entails.trans (sepConj_mono E_rel_o_elim E_rel_o_elim) ?_
+  refine Entails.trans (sepConj_mono E_rel_o_elim E_rel_o_elim) ?_
   refine E_rel_intro (fun E1 E2 h1 h2 => ?_)
-  refine entails.trans (sepConj_mono_l (entails_of_eq
+  refine Entails.trans (sepConj_mono_l (entails_of_eq
     (show ((E_rel (M := M) (subst γ1 e1) (subst γ2 e2) ∗
         E_rel (M := M) (subst γ1 e1') (subst γ2 e2')) ∗ K_rel E1 E2) =
       (E_rel (M := M) (subst γ1 e1) (subst γ2 e2) ∗
         (K_rel E1 E2 ∗ E_rel (subst γ1 e1') (subst γ2 e2'))) from by sep_ac))) ?_
-  exact entails.trans (sepConj_mono_l (sepConj_mono_r compat_ectx_update1)) E_rel_elimO
+  exact Entails.trans (sepConj_mono_l (sepConj_mono_r compat_ectx_update1)) E_rel_elimO
 
 theorem compat_ectx_alloc {E1 E2 : Ectx} :
     K_rel (M := M) E1 E2 ⊢ K_rel (Ectx.allocE E1) (Ectx.allocE E2) := by
@@ -341,17 +341,17 @@ theorem compat_ectx_alloc {E1 E2 : Ectx} :
   show O_rel (h1, plug E1 (.alloc v1)) (h2, plug E2 (.alloc v2)) k
   refine O_rel_red_bupd (contextual_step_plug E1 (base_step.alloc hval1))
     (contextual_step_plug E2 (base_step.alloc hval2)) ?_
-  refine entails.trans (entails_of_eq
+  refine Entails.trans (entails_of_eq
     (show ((K_rel (M := M) E1 E2 ∗ V_rel (v1, v2)) ∗ heap_sat_gen (M := M) V_rel h1 h2) =
       (K_rel (M := M) E1 E2 ∗ (heap_sat_gen V_rel h1 h2 ∗ V_rel (v1, v2)))
         from by sep_ac)) ?_ k hk
-  refine entails.trans (sepConj_mono_r (sepConj_mono_r HPred.later_intro)) ?_
-  refine entails.trans (sepConj_mono_r
+  refine Entails.trans (sepConj_mono_r (sepConj_mono_r HPred.later_intro)) ?_
+  refine Entails.trans (sepConj_mono_r
     (heap_sat_alloc (l1 := fresh h1) (l2 := fresh h2)
       (fresh_notMem h1) (fresh_notMem h2))) ?_
-  refine entails.trans bupd_frame_l (bupd_mono ?_)
-  refine entails.trans (sepConj_mono_r (sepConj_mono_r V_rel_loc_of_tied)) ?_
-  refine entails.trans (entails_of_eq
+  refine Entails.trans bupd_frame_l (bupd_mono ?_)
+  refine Entails.trans (sepConj_mono_r (sepConj_mono_r V_rel_loc_of_tied)) ?_
+  refine Entails.trans (entails_of_eq
     (show (K_rel (M := M) E1 E2 ∗
         (heap_sat_gen (M := M) V_rel (h1.insert (fresh h1) (some v1))
           (h2.insert (fresh h2) (some v2)) ∗
@@ -359,13 +359,13 @@ theorem compat_ectx_alloc {E1 E2 : Ectx} :
       ((K_rel (M := M) E1 E2 ∗ V_rel (.loc (fresh h1), .loc (fresh h2))) ∗
         heap_sat_gen V_rel (h1.insert (fresh h1) (some v1))
           (h2.insert (fresh h2) (some v2))) from by sep_ac)) ?_
-  exact entails.trans K_rel_elimO HPred.later_intro
+  exact Entails.trans K_rel_elimO HPred.later_intro
 
 theorem compat_alloc {n} {e1 e2 : Tm n} :
     E_rel_o (M := M) e1 e2 ⊢ E_rel_o (.alloc e1) (.alloc e2) := by
   refine E_rel_o_intro (fun γ1 γ2 => ?_)
-  refine entails.trans E_rel_o_elim (E_rel_intro (fun E1 E2 h1 h2 => ?_))
-  exact entails.trans (sepConj_mono_l (sepConj_mono_r compat_ectx_alloc)) E_rel_elimO
+  refine Entails.trans E_rel_o_elim (E_rel_intro (fun E1 E2 h1 h2 => ?_))
+  exact Entails.trans (sepConj_mono_l (sepConj_mono_r compat_ectx_alloc)) E_rel_elimO
 
 def LocFree {n} : Tm n → Prop
   | .var _ => True
@@ -378,16 +378,16 @@ def LocFree {n} : Tm n → Prop
   | .free e => LocFree e
 
 theorem fundamental : ∀ {n} (e : Tm n), LocFree e → Trueₕ ⊢ E_rel_o (M := M) e e
-  | _, .var x, _ => entails.trans (compat_var x) compat_val
-  | _, .lam e, hlf => entails.trans (compat_lam (fundamental e hlf)) compat_val
+  | _, .var x, _ => Entails.trans (compat_var x) compat_val
+  | _, .lam e, hlf => Entails.trans (compat_lam (fundamental e hlf)) compat_val
   | _, .app a b, hlf =>
-    entails.trans (valid_sep (fundamental a hlf.1) (fundamental b hlf.2)) compat_app
+    Entails.trans (valid_sep (fundamental a hlf.1) (fundamental b hlf.2)) compat_app
   | _, .loc _, hlf => absurd hlf (by simp [LocFree])
-  | _, .alloc e, hlf => entails.trans (fundamental e hlf) compat_alloc
-  | _, .deref e, hlf => entails.trans (fundamental e hlf) compat_deref
+  | _, .alloc e, hlf => Entails.trans (fundamental e hlf) compat_alloc
+  | _, .deref e, hlf => Entails.trans (fundamental e hlf) compat_deref
   | _, .update a b, hlf =>
-    entails.trans (valid_sep (fundamental a hlf.1) (fundamental b hlf.2)) compat_update
-  | _, .free e, hlf => entails.trans (fundamental e hlf) compat_free
+    Entails.trans (valid_sep (fundamental a hlf.1) (fundamental b hlf.2)) compat_update
+  | _, .free e, hlf => Entails.trans (fundamental e hlf) compat_free
 
 theorem fundamental_at {n} (e : Tm n) (k : Knot M) (hlf : LocFree e) :
     E_rel_o (M := M) e e k :=

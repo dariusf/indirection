@@ -63,7 +63,7 @@ theorem L_rel_elim {c1 c2 : Cfg} {k : Knot M} (h : L_rel (c1, c2) k) :
       (∀ c1', contextual_step c1 c1' → (|==> (▷ L_rel (c1', c2))) k) := by
   rw [show L_rel (M := M) (c1, c2) = Lfun L_rel (c1, c2) from
     congrFun L_rel_unfold (c1, c2)] at h
-  exact ⟨h.1, fun c1' hstep => h.2 c1' k (necR_ext_refl k) hstep⟩
+  exact ⟨h.1, fun c1' hstep => h.2 c1' k (wExt_refl k) hstep⟩
 
 theorem L_rel_refl_val {h : Heap} {w : CTm} (hw : IsValue w) :
     Trueₕ ⊢ L_rel (M := M) ((h, w), (h, w)) := by
@@ -93,7 +93,7 @@ theorem L_rel_mono_r_elim {a b c : Cfg} {k : Knot M}
     (hc : L_rel (c, a) k) :
     L_rel (c, b) k :=
   wand_elim_r k
-    (sepConj_mono_r (entails.trans persistently_elim (HPred.all_elim c)) k
+    (sepConj_mono_r (Entails.trans persistently_elim (HPred.all_elim c)) k
       (Persistent.and_sep
         ⟨fun _ hk =>
           persistently_idem (P := ∀ₕ c. (L_rel (M := M) (c, a) -∗ L_rel (c, b))) ▸ hk,
@@ -117,7 +117,7 @@ theorem L_rel_mono_r {a b : Cfg} (ht : terminates a → terminates b) :
       have hsep : ((|==> (▷ L_rel (M := M) (c1, a))) ∗
           ▷ (□ (∀ₕ c. (L_rel (M := M) (c, a) -∗ L_rel (c, b))))) k :=
         Persistent.and_sep ⟨hpers, persistently_elim⟩ k ⟨h2 c1 hs, sep_weaken_r k hk⟩
-      refine bupd_mono (entails.trans later_sepConj_mpr (HPred.later_mono ?_)) k
+      refine bupd_mono (Entails.trans later_sepConj_mpr (HPred.later_mono ?_)) k
         (bupd_frame_r k hsep)
       exact fun w hw => L_rel_mono_r_elim (sep_weaken_l w hw) (sep_weaken_r w hw)
   exact HPred.loeb (fun k hk =>
@@ -365,29 +365,29 @@ theorem R_rel_intro {X : HPred M} {e1 e2 : CTm}
 theorem K_rel_elimO {E1 E2 : Ectx} {v1 v2 : CTm} {h1 h2 : Heap} :
     ((K_rel (M := M) E1 E2 ∗ V_rel (v1, v2)) ∗ heap_sat_gen V_rel h1 h2) ⊢
       O_rel (h1, plug E1 v1) (h2, plug E2 v2) :=
-  entails.trans
-    (sepConj_mono_l (entails.trans (sepConj_mono_l
-      (entails.trans (HPred.all_elim v1) (HPred.all_elim v2))) wand_elim_l))
-    (entails.trans (sepConj_mono_l
-      (entails.trans (HPred.all_elim h1) (HPred.all_elim h2))) wand_elim_l)
+  Entails.trans
+    (sepConj_mono_l (Entails.trans (sepConj_mono_l
+      (Entails.trans (HPred.all_elim v1) (HPred.all_elim v2))) wand_elim_l))
+    (Entails.trans (sepConj_mono_l
+      (Entails.trans (HPred.all_elim h1) (HPred.all_elim h2))) wand_elim_l)
 
 theorem E_rel_elimO {e1 e2 : CTm} {E1 E2 : Ectx} {h1 h2 : Heap} :
     ((E_rel (M := M) e1 e2 ∗ K_rel E1 E2) ∗ heap_sat_gen V_rel h1 h2) ⊢
       O_rel (h1, plug E1 e1) (h2, plug E2 e2) :=
-  entails.trans
-    (sepConj_mono_l (entails.trans (sepConj_mono_l
-      (entails.trans (HPred.all_elim E1) (HPred.all_elim E2))) wand_elim_l))
-    (entails.trans (sepConj_mono_l
-      (entails.trans (HPred.all_elim h1) (HPred.all_elim h2))) wand_elim_l)
+  Entails.trans
+    (sepConj_mono_l (Entails.trans (sepConj_mono_l
+      (Entails.trans (HPred.all_elim E1) (HPred.all_elim E2))) wand_elim_l))
+    (Entails.trans (sepConj_mono_l
+      (Entails.trans (HPred.all_elim h1) (HPred.all_elim h2))) wand_elim_l)
 
 theorem R_rel_elimO {e1 e2 : CTm} {E1 E2 : Ectx} {h1 h2 : Heap} :
     ((R_rel (M := M) e1 e2 ∗ (▷ K_rel E1 E2)) ∗ heap_sat_gen V_rel h1 h2) ⊢
       O_rel (h1, plug E1 e1) (h2, plug E2 e2) :=
-  entails.trans
-    (sepConj_mono_l (entails.trans (sepConj_mono_l
-      (entails.trans (HPred.all_elim E1) (HPred.all_elim E2))) wand_elim_l))
-    (entails.trans (sepConj_mono_l
-      (entails.trans (HPred.all_elim h1) (HPred.all_elim h2))) wand_elim_l)
+  Entails.trans
+    (sepConj_mono_l (Entails.trans (sepConj_mono_l
+      (Entails.trans (HPred.all_elim E1) (HPred.all_elim E2))) wand_elim_l))
+    (Entails.trans (sepConj_mono_l
+      (Entails.trans (HPred.all_elim h1) (HPred.all_elim h2))) wand_elim_l)
 
 omit [InG M TieF] in
 theorem O_rel_red_bupd {c1 c1' c2 c2' : Cfg} {k : Knot M}
@@ -417,7 +417,7 @@ theorem app_loc_plug_stuck {E : Ectx} {l : Loc} {u : CTm} (hu : IsValue u) {h : 
 theorem compat_val_closed {v1 v2 : CTm} :
     V_rel (M := M) (v1, v2) ⊢ E_rel v1 v2 := by
   refine E_rel_intro (fun E1 E2 h1 h2 => ?_)
-  refine entails.trans (sepConj_mono_l (entails_of_eq (by sep_ac))) K_rel_elimO
+  refine Entails.trans (sepConj_mono_l (entails_of_eq (by sep_ac))) K_rel_elimO
 
 theorem compat_app_closed_val {v1 v2 u1 u2 : CTm} :
     (V_rel (M := M) (v1, v2) ∗ V_rel (u1, u2)) ⊢ E_rel (.app v1 u1) (.app v2 u2) := by
@@ -433,12 +433,12 @@ theorem compat_app_closed_val {v1 v2 u1 u2 : CTm} :
         ((▷ V_rel (M := M) (u1, u2)) -∗
           Rpre V_rel (.app (.lam e1) u1) (.app (.lam e2) u2)) :=
       fun k1 hk1 =>
-        (persistently_elim k1 (V_rel_elim_lam hk1)) u1 u2 k1 (necR_ext_refl k1)
+        (persistently_elim k1 (V_rel_elim_lam hk1)) u1 u2 k1 (wExt_refl k1)
           ⟨hval1, hval2⟩
-    refine entails.trans (sepConj_mono_l (sepConj_mono_l
+    refine Entails.trans (sepConj_mono_l (sepConj_mono_l
       (sepConj_mono hstep HPred.later_intro))) ?_ k hk
-    refine entails.trans (sepConj_mono_l (sepConj_mono_l wand_elim_l)) ?_
-    exact entails.trans (sepConj_mono_l (sepConj_mono_r HPred.later_intro)) R_rel_elimO
+    refine Entails.trans (sepConj_mono_l (sepConj_mono_l wand_elim_l)) ?_
+    exact Entails.trans (sepConj_mono_l (sepConj_mono_r HPred.later_intro)) R_rel_elimO
   · subst hl1 hl2
     obtain ⟨hnv1, hns1⟩ := app_loc_plug_stuck (E := E1) (l := l1) hval1 (h := h1)
     obtain ⟨hnv2, hns2⟩ := app_loc_plug_stuck (E := E2) (l := l2) hval2 (h := h2)
@@ -459,9 +459,9 @@ theorem R_rel_red_both {e1 e1' e2 e2' : CTm}
   intro k hk
   refine O_rel_red_both (contextual_step_anyheap_comp E1 hh1 h1)
     (contextual_step_anyheap_comp E2 hh2 h2) ?_
-  refine entails.trans (sepConj_mono_r HPred.later_intro) ?_ k hk
-  refine entails.trans (sepConj_mono_l later_sepConj_mpr) ?_
-  exact entails.trans later_sepConj_mpr (HPred.later_mono E_rel_elimO)
+  refine Entails.trans (sepConj_mono_r HPred.later_intro) ?_ k hk
+  refine Entails.trans (sepConj_mono_l later_sepConj_mpr) ?_
+  exact Entails.trans later_sepConj_mpr (HPred.later_mono E_rel_elimO)
 
 theorem K_rel_hole_refl : Trueₕ ⊢ K_rel (M := M) Ectx.hole Ectx.hole := by
   refine K_rel_intro (fun v1 v2 h1 h2 => ?_)

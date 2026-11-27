@@ -39,14 +39,14 @@ section
 variable {M : Type → Type} [∀ P, URA (M P)] [RAFunctor M]
 
 instance (priority := low) instAffineSepLawsHPred :
-    AffineSepLaws.{0, v} (HPred M) entails sepConj empSep prop HPred.ex wand where
+    AffineSepLaws.{0, v} (HPred M) Entails sepConj empSep prop HPred.ex wand where
   star_comm := fun _ _ => sepConj_comm
   star_assoc := fun _ _ _ => sepConj_assoc
   star_emp_l := fun _ => sepConj_emp_l
   star_emp_r := fun _ => sepConj_emp_r
   star_ex := fun _ _ => sepConj_ex_r
   entails_refl := fun _ => entails_refl
-  entails_trans := entails.trans
+  entails_trans := Entails.trans
   entails_antisym := entails_antisym
   frame_r := sepConj_mono_r
   frame_l := sepConj_mono_l
@@ -60,7 +60,7 @@ instance (priority := low) instAffineSepLawsHPred :
   entails_emp := fun _ _ _ => trivial
 
 instance instAffineSepLawsHPredType :
-    AffineSepLaws.{0, 1} (HPred M) entails sepConj empSep prop HPred.ex wand :=
+    AffineSepLaws.{0, 1} (HPred M) Entails sepConj empSep prop HPred.ex wand :=
   instAffineSepLawsHPred
 
 instance : Std.Associative (α := HPred M) sepConj := ⟨fun _ _ _ => sepConj_assoc⟩
@@ -79,10 +79,10 @@ variable {M : Type → Type} [∀ P, URA (M P)] [RAFunctor M]
 @[gcongr]
 theorem entails_imp_entails {P1 P1' P2 P2' : HPred M} (h1 : P1' ⊢ P1) (h2 : P2 ⊢ P2') :
     (P1 ⊢ P2) → (P1' ⊢ P2') :=
-  fun h => entails.trans h1 (entails.trans h h2)
+  fun h => Entails.trans h1 (Entails.trans h h2)
 
 attribute [gcongr] sepConj_mono bupd_mono persistently_mono
-attribute [gcongr] HPred.later_mono HPred.diamond_mono HPred.or_mono
+attribute [gcongr] HPred.later_mono HPred.except0_mono HPred.or_mono
   HPred.and_mono
 attribute [gcongr] HPred.ex_mono HPred.all_mono
 attribute [gcongr] wand_mono

@@ -33,11 +33,11 @@ def RA.opM {α : Type u} [RA α] (a : α) : Option α → α
 
 /-- Frame-preserving update. `a` may step to some element of `B` without
 invalidating any frame `c`. -/
-def fpUpdate {α : Type u} [RA α] (a : α) (B : α → Prop) : Prop :=
+def FPUpdate {α : Type u} [RA α] (a : α) (B : α → Prop) : Prop :=
   ∀ c : Option α, RA.valid (RA.opM a c) →
     ∃ b, B b ∧ RA.valid (RA.opM b c)
 
-infix:50 " ~~> " => fpUpdate
+infix:50 " ~~> " => FPUpdate
 
 /-- Close to Iris' `rFunctor`, but covariant, has `map_split`, and works on RAs rather than CMRAs -/
 class RAFunctor (M : Type u → Type v) [∀ P, RA (M P)] where
@@ -61,9 +61,9 @@ namespace RA
 theorem valid_op_right {α : Type u} [RA α] (a b : α) (h : valid (a ⬝ b)) : valid b :=
   valid_op_left b a (op_comm a b ▸ h)
 
-def incl {α : Type u} [RA α] (a b : α) : Prop := ∃ c : α, b = a ⬝ c
+def Incl {α : Type u} [RA α] (a b : α) : Prop := ∃ c : α, b = a ⬝ c
 
-infix:50 " ≼ " => incl
+infix:50 " ≼ " => Incl
 
 -- Inclusion is not reflexive in general, only for URAs
 

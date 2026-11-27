@@ -84,14 +84,14 @@ theorem fixpoint'_unage {X : Type} {f : (X → HPred M) → (X → HPred M)} (h 
 
 def fixpoint {X : Type} (f : (X → HPred M) → (X → HPred M)) (h : Contractive f) (x : X) : HPred M :=
   ⟨fun k => fixpoint' f k.level x k,
-    hereditary_of_age_kext
+    hereditary_of_age_rExt
       (fun k k' hage hk => by
         have hle : k'.level ≤ k.level := by have := age_level hage; omega
         exact (fixpoint'_unage h k.level k'.level x k' hle (Nat.le_refl _)).mp
           (hpred_age (fixpoint' f k.level x) hage hk))
       (fun k k' hext hk => by
-        rw [kext_level hext]
-        exact hpred_kext (fixpoint' f k.level x) hext hk)⟩
+        rw [rExt_level hext]
+        exact hpred_rExt (fixpoint' f k.level x) hext hk)⟩
 
 /-- The fixed-point equation -/
 theorem fixpoint_unfold {X : Type} (f : (X → HPred M) → (X → HPred M)) (h : Contractive f) :

@@ -113,7 +113,7 @@ theorem ownInvP_alloc {P : HPred M} (F : Finset Loc) :
   refine bupd_frame_r.trans (bupd_mono ?_)
   refine (entails_of_eq sepConj_ex_r).trans (HPred.ex_elim fun ι => ?_)
   refine sepConj_assoc_mp.trans (sepConj_pure_elim_l fun hfresh => ?_)
-  refine entails.trans ?_ (HPred.ex_intro
+  refine Entails.trans ?_ (HPred.ex_intro
     (f := fun ι => ⌜ι ∉ F⌝ ∗ ((▷ P) ∗ (ownInvP ι P ∗ ownInvP ι P))) ι)
   refine sepConj_pure_intro_l hfresh ?_
   exact sepConj_comm_mp.trans (sepConj_mono entails_refl ownInvP_dup)
@@ -158,14 +158,14 @@ variable [InG M InvF] [InG M RegF]
 theorem ownInv_dup {ι : Loc} {P : HPred M} :
     ownInv (M := M) ι P ⊢ (ownInv ι P ∗ ownInv ι P) := by
   unfold ownInv
-  exact entails.trans (sepConj_mono (ownInvP_dup (M := M)) regFrag_dup)
+  exact Entails.trans (sepConj_mono (ownInvP_dup (M := M)) regFrag_dup)
     (entails_of_eq (by sep_ac))
 
 theorem ownInv_persistently {ι : Loc} {P : HPred M} :
     ownInv (M := M) ι P ⊢ (□ ownInv ι P) :=
   (HPred.and_intro
-    (entails.trans sep_weaken_r persistent_ownInvP.intro)
-    (entails.trans sep_weaken_l persistent_regFrag.intro)).trans
+    (Entails.trans sep_weaken_r persistent_ownInvP.intro)
+    (Entails.trans sep_weaken_l persistent_regFrag.intro)).trans
     persistently_and_sep
 
 end Inv

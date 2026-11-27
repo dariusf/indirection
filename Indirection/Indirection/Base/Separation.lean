@@ -83,13 +83,13 @@ theorem JoinCommut.comp {R S : Knot M → Knot M → Prop}
   exact ⟨_, _, hj'', ⟨_, r1, s1⟩, ⟨_, r2, s2⟩⟩
 
 theorem age_op :
-    JoinCommut (age (M := M)) := by
+    JoinCommut (Age (M := M)) := by
   rintro k1 k2 k k' ⟨a, b, heq, rfl, rfl⟩ h_age
   obtain ⟨⟨n, x⟩, h_valid⟩ := k
   cases n with
-  | zero => simp [age, age1] at h_age
+  | zero => simp [Age, age1] at h_age
   | succ m =>
-    simp only [age, age1] at h_age
+    simp only [Age, age1] at h_age
     cases h_age
     exact ⟨_, _,
       Knot.Join.of_eq ((congrArg (RAFunctor.map (·.1)) heq).trans (RAFunctor.map_op _ a b)),
@@ -97,14 +97,14 @@ theorem age_op :
 
 theorem age_op_inv {k4 k5 k3 k6 : Knot M}
     (hj : Knot.Join k4 k5 k6)
-    (h_age : age k3 k6) :
-    ∃ k1 k2, Knot.Join k1 k2 k3 ∧ age k1 k4 ∧ age k2 k5 := by
+    (h_age : Age k3 k6) :
+    ∃ k1 k2, Knot.Join k1 k2 k3 ∧ Age k1 k4 ∧ Age k2 k5 := by
   obtain ⟨a, b, heq, rfl, rfl⟩ := hj
   obtain ⟨⟨n, x⟩, h_valid⟩ := k3
   cases n with
-  | zero => simp [age, age1] at h_age
+  | zero => simp [Age, age1] at h_age
   | succ m =>
-    simp only [age, age1] at h_age
+    simp only [Age, age1] at h_age
     cases h_age
     have hvab : RA.valid ((a ⬝ b)) := by
       rw [← heq]; exact RAFunctor.map_valid _ _ h_valid
@@ -113,31 +113,31 @@ theorem age_op_inv {k4 k5 k3 k6 : Knot M}
     subst ha; subst hb
     exact ⟨_, _, Knot.Join.of_eq heq', age_succ a' _, age_succ b' _⟩
 
-theorem necR_op : JoinCommut (necR (M := M)) :=
+theorem necR_op : JoinCommut (NecR (M := M)) :=
   age_op.star
 
-theorem laterR_op : JoinCommut (laterR (M := M)) :=
+theorem laterR_op : JoinCommut (LaterR (M := M)) :=
   age_op.plus
 
-theorem kext_op : JoinCommut (kext (M := M)) := by
+theorem rExt_op : JoinCommut (RExt (M := M)) := by
   rintro k1 k2 ⟨⟨n, x⟩, hv⟩ ⟨kv', hv'⟩ ⟨x1, x2, heq, rfl, rfl⟩ ⟨z, hz⟩
   dsimp only [Knot.level, Knot.resource] at hz heq x1 x2 z
   cases hz
   have heq' : x ⬝ z = x1 ⬝ (x2 ⬝ z) := by
     rw [heq]
     exact RA.op_assoc x1 x2 z
-  exact ⟨_, _, Knot.Join.of_eq (a := x1) (b := x2 ⬝ z) heq', kext_refl _,
-    kext_of_op (z := z) rfl⟩
+  exact ⟨_, _, Knot.Join.of_eq (a := x1) (b := x2 ⬝ z) heq', rExt_refl _,
+    rExt_of_op (z := z) rfl⟩
 
-theorem necR_ext_op : JoinCommut (necR_ext (M := M)) :=
-  necR_op.comp kext_op
+theorem wExt_op : JoinCommut (WExt (M := M)) :=
+  necR_op.comp rExt_op
 
 /-# Separating conjunction -/
 
 theorem sepConj_hereditary (P Q : HPred M) :
-    hereditary (fun k : Knot M => ∃ k1 k2, Knot.Join k1 k2 k ∧ P k1 ∧ Q k2) := by
+    Hereditary (fun k : Knot M => ∃ k1 k2, Knot.Join k1 k2 k ∧ P k1 ∧ Q k2) := by
   intro k k' ⟨k1, k2, hj, hx1, hx2⟩ hext
-  obtain ⟨_, _, hj', h1, h2⟩ := necR_ext_op hj hext
+  obtain ⟨_, _, hj', h1, h2⟩ := wExt_op hj hext
   exact ⟨_, _, hj', hpred_mono P h1 hx1, hpred_mono Q h2 hx2⟩
 
 def sepConj (P Q : HPred M) : HPred M :=
@@ -247,7 +247,7 @@ notation:max "⌜" P "⌝" => prop P
 theorem sep_weaken_r {P Q : HPred M} : P ∗ Q ⊢ P := by
   rintro ⟨⟨n, x⟩, hv⟩ ⟨_, _, ⟨x1, x2, heq, rfl, rfl⟩, hx1, hx2⟩
   dsimp only [Knot.level, Knot.resource] at x1 x2 heq
-  exact hpred_kext P (kext_of_op (z := x2) (congrArg (fun y => (⟨n, y⟩ : RawKnot M)) heq)) hx1
+  exact hpred_rExt P (rExt_of_op (z := x2) (congrArg (fun y => (⟨n, y⟩ : RawKnot M)) heq)) hx1
 
 /-- Consequence of affinity -/
 theorem sep_weaken_l {P Q : HPred M} : P ∗ Q ⊢ Q :=
@@ -312,8 +312,8 @@ theorem later_sepConj {P Q : HPred M} : ▷ (P ∗ Q) = (▷ P ∗ ▷ Q) :=
 
 /-! ### Magic wand -/
 
-theorem Knot.Join.kext_left {k1 k2 kx kc : Knot M} (hj : Knot.Join k2 kx kc) (hext : kext k1 k2) :
-    ∃ ky, Knot.Join k1 ky kc ∧ kext kx ky := by
+theorem Knot.Join.rExt_left {k1 k2 kx kc : Knot M} (hj : Knot.Join k2 kx kc) (hext : RExt k1 k2) :
+    ∃ ky, Knot.Join k1 ky kc ∧ RExt kx ky := by
   obtain ⟨⟨m, r⟩, hv1⟩ := k1
   obtain ⟨z, hz⟩ := hext
   obtain ⟨⟨n, c⟩, hvc⟩ := kc
@@ -322,23 +322,23 @@ theorem Knot.Join.kext_left {k1 k2 kx kc : Knot M} (hj : Knot.Join k2 kx kc) (he
   cases hz
   have heq' : c = r ⬝ (b ⬝ z) := by
     rw [heq, RA.op_comm b z]; exact RA.op_assoc r z b
-  exact ⟨_, Knot.Join.of_eq (k := ⟨⟨m, c⟩, hvc⟩) heq', kext_of_op rfl⟩
+  exact ⟨_, Knot.Join.of_eq (k := ⟨⟨m, c⟩, hvc⟩) heq', rExt_of_op rfl⟩
 
 theorem wand_hereditary (P Q : HPred M) :
-    hereditary (fun k1 : Knot M =>
-      ∀ k2, necR k1 k2 → ∀ kx kc, Knot.Join k2 kx kc → P kx → Q kc) := by
+    Hereditary (fun k1 : Knot M =>
+      ∀ k2, NecR k1 k2 → ∀ kx kc, Knot.Join k2 kx kc → P kx → Q kc) := by
   intro k k1 hk ⟨m, h_nec, h_ext⟩ k2 h_nec2 kx kc hj hx
-  obtain ⟨k3, h_nec3, h_ext3⟩ := kext_necR_commut h_ext h_nec2
-  obtain ⟨kx', hj', hx_ext⟩ := hj.kext_left h_ext3
-  exact hk k3 (Star.trans h_nec h_nec3) kx' kc hj' (hpred_kext P hx_ext hx)
+  obtain ⟨k3, h_nec3, h_ext3⟩ := rExt_necR_commut h_ext h_nec2
+  obtain ⟨kx', hj', hx_ext⟩ := hj.rExt_left h_ext3
+  exact hk k3 (Star.trans h_nec h_nec3) kx' kc hj' (hpred_rExt P hx_ext hx)
 
 def wand (P Q : HPred M) : HPred M :=
-  ⟨fun k1 => ∀ k2, necR k1 k2 → ∀ kx kc, Knot.Join k2 kx kc → P kx → Q kc, wand_hereditary P Q⟩
+  ⟨fun k1 => ∀ k2, NecR k1 k2 → ∀ kx kc, Knot.Join k2 kx kc → P kx → Q kc, wand_hereditary P Q⟩
 
 infixr:60 " -∗ " => wand
 
 theorem wand.intro {P Q : HPred M} {k1 : Knot M}
-    (h : ∀ k2, necR k1 k2 → ∀ x (h_valid : RA.valid (k2.resource ⬝ x)),
+    (h : ∀ k2, NecR k1 k2 → ∀ x (h_valid : RA.valid (k2.resource ⬝ x)),
       P (Knot.mk' x (RA.valid_op_right _ _ h_valid)) →
       Q (Knot.mk' (k2.resource ⬝ x) h_valid)) :
     (P -∗ Q) k1 := by
@@ -352,7 +352,7 @@ theorem wand.intro {P Q : HPred M} {k1 : Knot M}
 
 theorem wand.elim {P Q : HPred M} {k1 k2 : Knot M} {x : M (RawPredAt M k2.level)}
     (h : (P -∗ Q) k1)
-    (h_nec : necR k1 k2)
+    (h_nec : NecR k1 k2)
     (h_valid : RA.valid (k2.resource ⬝ x))
     (hx : P (Knot.mk' x (RA.valid_op_right _ _ h_valid))) :
     Q (Knot.mk' (k2.resource ⬝ x) h_valid) := by
@@ -399,24 +399,24 @@ theorem wand_curry {P Q R : HPred M} : P ∗ Q -∗ R = P -∗ Q -∗ R := by
 /-! ## The basic update modality -/
 
 theorem bupd_hereditary (P : HPred M) :
-    hereditary (fun k1 : Knot M =>
-      ∀ k2, necR k1 k2 → ∀ kf kt, Knot.Join k2 kf kt → ∃ k3 kt3, Knot.Join k3 kf kt3 ∧ P k3) := by
+    Hereditary (fun k1 : Knot M =>
+      ∀ k2, NecR k1 k2 → ∀ kf kt, Knot.Join k2 kf kt → ∃ k3 kt3, Knot.Join k3 kf kt3 ∧ P k3) := by
   intro k k1 hk ⟨m, h_nec, h_ext⟩ k2 h_nec2 kf kt hj
-  obtain ⟨k3, h_nec3, h_ext3⟩ := kext_necR_commut h_ext h_nec2
-  obtain ⟨kf3, hj3, hf_ext⟩ := hj.kext_left h_ext3
+  obtain ⟨k3, h_nec3, h_ext3⟩ := rExt_necR_commut h_ext h_nec2
+  obtain ⟨kf3, hj3, hf_ext⟩ := hj.rExt_left h_ext3
   obtain ⟨k4, kt4, hj4, hP⟩ := hk k3 (Star.trans h_nec h_nec3) kf3 kt hj3
-  obtain ⟨k5, hj5, h5⟩ := hj4.symm.kext_left hf_ext
-  exact ⟨k5, kt4, hj5.symm, hpred_kext P h5 hP⟩
+  obtain ⟨k5, hj5, h5⟩ := hj4.symm.rExt_left hf_ext
+  exact ⟨k5, kt4, hj5.symm, hpred_rExt P h5 hP⟩
 
 /-- The basic update modality. -/
 def bupd (P : HPred M) : HPred M :=
-  ⟨fun k1 => ∀ k2, necR k1 k2 → ∀ kf kt, Knot.Join k2 kf kt → ∃ k3 kt3, Knot.Join k3 kf kt3 ∧ P k3,
+  ⟨fun k1 => ∀ k2, NecR k1 k2 → ∀ kf kt, Knot.Join k2 kf kt → ∃ k3 kt3, Knot.Join k3 kf kt3 ∧ P k3,
     bupd_hereditary P⟩
 
 @[inherit_doc] notation:max "|==> " P:max => bupd P
 
 theorem bupd.intro {P : HPred M} {k1 : Knot M}
-    (h : ∀ k2, necR k1 k2 →
+    (h : ∀ k2, NecR k1 k2 →
       ∀ (xf : M (RawPredAt M k2.level)), RA.valid (k2.resource ⬝ xf) →
       ∃ (x : M (RawPredAt M k2.level)) (h_valid : RA.valid (x ⬝ xf)),
         P (Knot.mk' x (RA.valid_op_left _ _ h_valid))) :
@@ -429,7 +429,7 @@ theorem bupd.intro {P : HPred M} {k1 : Knot M}
 
 theorem bupd.elim {P : HPred M} {k1 k2 : Knot M}
     (h : (|==> P) k1)
-    (h_nec : necR k1 k2)
+    (h_nec : NecR k1 k2)
     (xf : M (RawPredAt M k2.level))
     (hv : RA.valid (k2.resource ⬝ xf)) :
     ∃ (x : M (RawPredAt M k2.level)) (h_valid : RA.valid (x ⬝ xf)),
@@ -502,7 +502,7 @@ theorem later_false_absorb {Q : HPred M} : (▷ Falseₕ ∗ Q) ⊢ (▷ False�
   have h0 := later_false_iff.mp hl
   exact later_false_iff.mpr h0
 
-theorem diamond_sepConj {P Q : HPred M} : (◇ P ∗ ◇ Q) ⊢ ◇ (P ∗ Q) := by
+theorem except0_sepConj {P Q : HPred M} : (◇ P ∗ ◇ Q) ⊢ ◇ (P ∗ Q) := by
   rintro k ⟨h1, h2, hj, hP, hQ⟩
   rcases hP with hP | hP
   · exact Or.inl (later_false_absorb k ⟨h1, h2, hj, hP, hQ⟩)
@@ -510,11 +510,11 @@ theorem diamond_sepConj {P Q : HPred M} : (◇ P ∗ ◇ Q) ⊢ ◇ (P ∗ Q) :=
   · exact Or.inl (later_false_absorb k ⟨h2, h1, hj.symm, hQ, hP⟩)
   · exact Or.inr ⟨h1, h2, hj, hP, hQ⟩
 
-theorem diamond_bupd {P : HPred M} : (◇ |==> P) ⊢ |==> (◇ P) := by
+theorem except0_bupd {P : HPred M} : (◇ |==> P) ⊢ |==> (◇ P) := by
   intro k hk
   rcases hk with hl | hb
   · exact bupd_intro k (Or.inl hl)
-  · exact bupd_mono HPred.diamond_intro k hb
+  · exact bupd_mono HPred.except0_intro k hb
 
 /-! ### Timeless -/
 
@@ -525,7 +525,7 @@ instance timeless_sep {P1 P2 : HPred M} [Timeless P1] [Timeless P2] :
   ⟨by
     refine later_sepConj_mp.trans ?_
     refine (sepConj_mono (later_timeless P1) (later_timeless P2)).trans ?_
-    exact diamond_sepConj⟩
+    exact except0_sepConj⟩
 
 /-! ## The persistently modality -/
 
@@ -536,20 +536,20 @@ def coreW (k : Knot M) : Knot M :=
   ⟨⟨k.level, URA.core k.resource⟩, RA.valid_of_incl (URA.core_incl _) k.property⟩
 
 -- Commutes with aging
-theorem age_coreW {k1 k2 : Knot M} (h : age k1 k2) :
-    age (coreW k1) (coreW k2) := by
+theorem age_coreW {k1 k2 : Knot M} (h : Age k1 k2) :
+    Age (coreW k1) (coreW k2) := by
   obtain ⟨⟨n, φ⟩, hv⟩ := k1
   obtain ⟨kv', hv'⟩ := k2
   cases n with
-  | zero => simp [age, age1] at h
+  | zero => simp [Age, age1] at h
   | succ m =>
-    simp only [age, age1] at h
+    simp only [Age, age1] at h
     cases h
-    simp only [age, age1, coreW, Knot.level, Knot.resource, RAFunctor.core_map]
+    simp only [Age, age1, coreW, Knot.level, Knot.resource, RAFunctor.core_map]
 
 -- Commutes with extension
-theorem kext_coreW {k1 k2 : Knot M} (h : kext k1 k2) :
-    kext (coreW k1) (coreW k2) := by
+theorem rExt_coreW {k1 k2 : Knot M} (h : RExt k1 k2) :
+    RExt (coreW k1) (coreW k2) := by
   obtain ⟨z, hz⟩ := h
   obtain ⟨⟨n, x⟩, hv⟩ := k1
   obtain ⟨kv', hv'⟩ := k2
@@ -558,7 +558,7 @@ theorem kext_coreW {k1 k2 : Knot M} (h : kext k1 k2) :
   exact ⟨URA.core (x ⬝ z), congrArg (fun y => (⟨n, y⟩ : RawKnot M))
     (URA.core_mono x z).symm⟩
 
-theorem kext_coreW_self (k : Knot M) : kext (coreW k) k :=
+theorem rExt_coreW_self (k : Knot M) : RExt (coreW k) k :=
   ⟨k.resource, congrArg (fun y => (⟨k.level, y⟩ : RawKnot M))
     (URA.core_op k.resource).symm⟩
 
@@ -573,9 +573,9 @@ theorem coreW_idem (k : Knot M) : coreW (coreW k) = coreW k := by
 /-- Persistently -/
 def persistently (P : HPred M) : HPred M :=
   ⟨fun k => P (coreW k),
-    hereditary_of_age_kext
+    hereditary_of_age_rExt
       (fun _ _ h_age => hpred_age P (age_coreW h_age))
-      (fun _ _ h_ext => hpred_kext P (kext_coreW h_ext))⟩
+      (fun _ _ h_ext => hpred_rExt P (rExt_coreW h_ext))⟩
 
 @[inherit_doc] prefix:80 "□" => persistently
 
@@ -583,7 +583,7 @@ theorem persistently_mono {P Q : HPred M} (h : P ⊢ Q) : □ P ⊢ □ Q :=
   fun k => h (coreW k)
 
 theorem persistently_elim {P : HPred M} : □ P ⊢ P :=
-  fun k hk => hpred_kext P (kext_coreW_self k) hk
+  fun k hk => hpred_rExt P (rExt_coreW_self k) hk
 
 theorem persistently_idem {P : HPred M} : □ P = □ □ P := by
   apply HPred.ext; intro k
@@ -635,7 +635,7 @@ theorem persistently_and_sep {P Q : HPred M} : □ P ∧ₕ □ Q ⊢ □ (P ∗
   apply persistent_persistently.and_sep.trans
   exact sepConj_mono persistently_elim persistently_elim
 
-theorem persistently_intro' {P Q : HPred M} (h : □ P ⊢ Q) : □ P ⊢ □ Q :=
+theorem persistently_intro {P Q : HPred M} (h : □ P ⊢ Q) : □ P ⊢ □ Q :=
   (entails_of_eq persistently_idem).trans (persistently_mono h)
 
 theorem persistently_wand_keep {P Q : HPred M} : (P -∗ □ Q) ⊢ (P -∗ (□ Q ∗ P)) :=
@@ -666,17 +666,17 @@ theorem HPred.or_later_frame {P : Prop} {Q Y : HPred M} :
 
 /-! ### `□` and `▷` commute -/
 
-theorem coreW_age {k k2 : Knot M} (h : age (coreW k) k2) :
-    ∃ k1, age k k1 ∧ coreW k1 = k2 := by
+theorem coreW_age {k k2 : Knot M} (h : Age (coreW k) k2) :
+    ∃ k1, Age k k1 ∧ coreW k1 = k2 := by
   obtain ⟨⟨n, φ⟩, hv⟩ := k
   cases n with
-  | zero => simp [coreW, age, age1] at h
+  | zero => simp [coreW, Age, age1] at h
   | succ m =>
     have hage := age_succ φ hv
     exact ⟨_, hage, Option.some.inj ((age_coreW hage).symm.trans h)⟩
 
-theorem coreW_laterR {k1 k3 : Knot M} (h : laterR (coreW k1) k3) :
-    ∃ k2, laterR k1 k2 ∧ coreW k2 = k3 := by
+theorem coreW_laterR {k1 k3 : Knot M} (h : LaterR (coreW k1) k3) :
+    ∃ k2, LaterR k1 k2 ∧ coreW k2 = k3 := by
   induction h with
   | single ha =>
     obtain ⟨k2, hak', hc⟩ := coreW_age ha

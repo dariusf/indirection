@@ -117,7 +117,7 @@ theorem wp_bind {x : Binder} {e e2 : Expr} {Φ : Val → HPred M} :
     wp s E e (fun v => wp s E (Expr.subst' x v e2) Φ) ⊢ wp s E (.letin x e e2) Φ := by
   have h := wp_bind_ctx (Expr := Expr) (M := M) (s := s) (E := E) (e := e)
     (F := Frame.letK x e2) (Φ := Φ)
-  exact entails.trans (wp_mono (fun _ => wp_let)) h
+  exact Entails.trans (wp_mono (fun _ => wp_let)) h
 
 theorem wp_lift_atomic {e : Expr} {A : HPred M} {Φ : Val → HPred M}
     (hnv : Language.toVal e = none)
@@ -151,10 +151,10 @@ theorem wp_ref {v : Val} :
       rw [stInterp_eq]
       grw [heap_alloc (v := v) hl]
       apply bupd_mono
-      refine entails.trans ?_ (HPred.ex_intro (.loc l))
+      refine Entails.trans ?_ (HPred.ex_intro (.loc l))
       apply sepConj_pure_intro_l ⟨rfl, rfl⟩
       apply sepConj_mono entails_refl
-      refine entails.trans ?_ (HPred.ex_intro l)
+      refine Entails.trans ?_ (HPred.ex_intro l)
       exact sepConj_pure_intro_l rfl entails_refl
 
 theorem wp_fork {e : Expr} {Ψ : Val → HPred M} :
@@ -182,7 +182,7 @@ theorem wp_load {l : Loc} {v : Val} :
     | load _ v2 _ hσ2 =>
       obtain rfl : v2 = v := by have h := hσ2.symm.trans hσl; simpa using h
       grw [← bupd_intro]
-      refine entails.trans ?_ (HPred.ex_intro v2)
+      refine Entails.trans ?_ (HPred.ex_intro v2)
       apply sepConj_pure_intro_l ⟨rfl, rfl⟩
       apply sepConj_mono entails_refl
       exact sepConj_pure_intro_l rfl entails_refl
@@ -199,7 +199,7 @@ theorem wp_store {l : Loc} {v0 w : Val} :
       rw [stInterp_eq]
       grw [heap_upd (w := w)]
       apply bupd_mono
-      refine entails.trans ?_ (HPred.ex_intro .unit)
+      refine Entails.trans ?_ (HPred.ex_intro .unit)
       apply sepConj_pure_intro_l ⟨rfl, rfl⟩
       apply sepConj_mono entails_refl
       exact sepConj_pure_intro_l rfl entails_refl
@@ -219,7 +219,7 @@ theorem wp_faa {l : Loc} {nn m : ℤ} :
       rw [stInterp_eq]
       grw [heap_upd (w := (.int (mx + m) : Val))]
       apply bupd_mono
-      refine entails.trans ?_ (HPred.ex_intro (.int mx))
+      refine Entails.trans ?_ (HPred.ex_intro (.int mx))
       apply sepConj_pure_intro_l ⟨rfl, rfl⟩
       apply sepConj_mono entails_refl
       exact sepConj_pure_intro_l rfl entails_refl
@@ -242,7 +242,7 @@ theorem wp_cas {l : Loc} {v v1 v2 : Val} :
       rw [stInterp_eq]
       grw [heap_upd (w := v2)]
       apply bupd_mono
-      refine entails.trans ?_ (HPred.ex_intro (.int 0))
+      refine Entails.trans ?_ (HPred.ex_intro (.int 0))
       apply sepConj_pure_intro_l ⟨rfl, rfl⟩
       apply sepConj_mono entails_refl
       exact sepConj_pure_intro_l (show (Lang.Val.int 0 : Val) = .int (casRes v1 v1) by simp)
@@ -250,7 +250,7 @@ theorem wp_cas {l : Loc} {v v1 v2 : Val} :
     | cas_fail _ v0 _ _ _ hσ2 hne =>
       obtain rfl : v0 = v := by have hh := hσ2.symm.trans hσl; simpa using hh
       grw [← bupd_intro]
-      refine entails.trans ?_ (HPred.ex_intro (.int 1))
+      refine Entails.trans ?_ (HPred.ex_intro (.int 1))
       apply sepConj_pure_intro_l ⟨rfl, rfl⟩
       apply sepConj_mono entails_refl
       exact sepConj_pure_intro_l
