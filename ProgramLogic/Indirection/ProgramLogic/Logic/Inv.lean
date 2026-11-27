@@ -12,8 +12,6 @@ open scoped Classical
 
 namespace Indirection
 
-open scoped SepLogic
-
 variable {M : Type → Type} [∀ P, RA (M P)] [RAFunctor M]
 
 /-! ## Propositions in the heap -/

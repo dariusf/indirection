@@ -5,7 +5,6 @@ import Indirection.ProgramLogic.HeapLang.Tactics
 set_option pp.fieldNotation false
 
 open scoped Classical
-open scoped SepLogic
 open scoped Indirection.LangNotation SepNotation
 
 /-! # Landin's knot: simple proof
@@ -51,7 +50,6 @@ theorem knot_call_spec (l : Loc) : ∀ m : ℕ,
     hoare_frame hoare_val; intro w
     apply sepConj_pure_elim_l; intro rfl
     xsimpl
-    rfl
 
 -- Allocate location, overwrite it with closure (which captures the location), then call what is at the location
 def knotProg (n : ℕ) : Expr :=

@@ -5,8 +5,6 @@ public import Indirection.ProgramLogic.Wp
 
 public section
 
-open scoped SepLogic
-
 namespace Indirection
 
 variable {V : Type} {M : Type → Type} [∀ P, RA (M P)] [RAFunctor M] [InG M (HeapF V)]

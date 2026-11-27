@@ -2,7 +2,6 @@ import Indirection.ProgramLogic.Logic.GhostMap
 import Examples.LogRel.Op
 
 open scoped Classical
-open scoped SepLogic
 open Indirection
 open Autosubst2
 

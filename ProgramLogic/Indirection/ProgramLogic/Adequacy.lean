@@ -4,8 +4,6 @@ public import Indirection.ProgramLogic.Wp
 
 public section
 
-open scoped SepLogic
-
 namespace Indirection
 
 open Language Wp
@@ -20,7 +18,6 @@ variable {E E1 E2 : Mask} {s : Bool}
 theorem forkWPs_append (l1 l2 : List Expr) :
     forkWPs (wp (M := M) s) (l1 ++ l2) = (forkWPs (wp s) l1 ∗ forkWPs (wp s) l2) := by
   simp only [forkWPs, List.map_append, sepAll_append]
-  rfl
 
 theorem forkWPs_pull (ts1 ts2 : List Expr) (e : Expr) :
     forkWPs (wp (M := M) s) (ts1 ++ e :: ts2) =
@@ -98,8 +95,8 @@ theorem poolWP_step {T T' : List Expr} {σ σ' : State}
       have hgoal : ((wp s ⊤ e0 Φ ∗ (forkWPs (wp s) ts1' ∗ forkWPs (wp s) ts2)) ∗
             ((stInterp σ' ∗ wsat ∗ ownEn ⊤) ∗ (wp s ⊤ e' (fun _ => Trueₕ) ∗ forkWPs (wp s) fs))) ⊢
           ((stInterp σ' ∗ wsat ∗ ownEn ⊤) ∗ poolWP s (e0 :: ts1' ++ e' :: ts2 ++ fs) Φ) := by
-        grw [entails_of_eq (SepLogic.star_assoc _ _ _)]
-        grw [sepStar_mono entails_refl (forkWPs_reassemble (ts1 := ts1'))]
+        grw [entails_of_eq (sepConj_assoc)]
+        grw [sepConj_mono entails_refl (forkWPs_reassemble (ts1 := ts1'))]
         rw [List.append_assoc ts1' (e' :: ts2) fs]
         show _ ⊢ (stInterp σ' ∗ wsat ∗ ownEn ⊤) ∗ (wp s ⊤ e0 Φ ∗ forkWPs (wp s) (ts1' ++ e' :: ts2 ++ fs))
         exact entails_of_eq (by sep_ac)

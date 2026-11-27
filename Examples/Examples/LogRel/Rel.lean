@@ -3,7 +3,6 @@ import Examples.LogRel.World
 import Examples.LogRel.Det
 
 open scoped Classical
-open scoped SepLogic
 open Indirection
 open Indirection.Generic hiding RawPredAt RawKnot Knot HPred
 open Autosubst2

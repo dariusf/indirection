@@ -1,8 +1,6 @@
 import Indirection.ProgramLogic.Adequacy
 import Indirection.ProgramLogic.HeapLang.Rules
 
-open scoped SepLogic
-
 namespace Indirection
 
 open Language
@@ -133,7 +131,7 @@ theorem hoare_adequacy_emp {e : Expr} {σ0 σ : PHeap} {v : Val} {rest : List Ex
     (hsteps : PoolStepsN m [e] σ0 (.val v :: rest) σ) : φ v := by
   refine hoare_adequacy (P := emp) (f := 0) htriple ?_ ?_ hsteps
   · grw [← fupd_intro]
-    grw [← sepStar_emp_r_mpr]
+    grw [← sepConj_emp_r_mpr]
     rw [stInterp_eq, mapAuth]
     unfold Indirection.ownHeap
     grw [entails_of_eq own_op.symm]

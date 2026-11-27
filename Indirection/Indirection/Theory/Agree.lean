@@ -4,8 +4,6 @@ public import Indirection.Base.Agree
 
 @[expose] public section
 
-open scoped Indirection.Concrete
-
 namespace Indirection
 
 open Generic

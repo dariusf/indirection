@@ -1,7 +1,6 @@
 import Examples.LogRel.Fund
 
 open scoped Classical
-open scoped SepLogic
 open Indirection
 open Indirection.Generic hiding RawPredAt RawKnot Knot HPred
 open Autosubst2

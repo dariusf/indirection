@@ -3,7 +3,6 @@ import Indirection.ProgramLogic.HeapLang.Tactics
 set_option pp.fieldNotation false
 
 open scoped Classical
-open scoped SepLogic
 open scoped Indirection.LangNotation SepNotation
 
 /-! # Hoare-triple printing -/
@@ -16,11 +15,11 @@ variable {P R : HPred M} {e : Expr} {Q : Val → HPred M} {E : Mask}
 
 /-! ## Nested occurrences: one fitted group -/
 
-/-- info: ⌜True⌝ ∗ {{P}} e {{v. Q v}} : HPred M -/
+/-- info: ⌜True⌝ ∗ {{P}} e {{v. Q v}} : Generic.HPred (GHeap M) -/
 #guard_msgs in
 #check (⌜True⌝ ∗ {{P}} e {{v. Q v}} : HPred M)
 
-/-- info: ⌜True⌝ ∗ {{P ∗ P}} e {{v. Q v ∗ Q v}} @ E : HPred M -/
+/-- info: ⌜True⌝ ∗ {{P ∗ P}} e {{v. Q v ∗ Q v}} @ E : Generic.HPred (GHeap M) -/
 #guard_msgs in
 #check (⌜True⌝ ∗ {{P ∗ P}} e {{v. Q v ∗ Q v}} @ E : HPred M)
 
@@ -28,7 +27,7 @@ variable {P R : HPred M} {e : Expr} {Q : Val → HPred M} {E : Mask}
 info: ⌜True⌝ ∗
   {{P ∗ P ∗ P ∗ P ∗ P ∗ P ∗ P ∗ P ∗ P ∗ P ∗ P ∗ P}}
     e
-    {{v. Q v ∗ Q v ∗ Q v ∗ Q v ∗ Q v ∗ Q v ∗ Q v ∗ Q v ∗ Q v}} : HPred M
+    {{v. Q v ∗ Q v ∗ Q v ∗ Q v ∗ Q v ∗ Q v ∗ Q v ∗ Q v ∗ Q v}} : Generic.HPred (GHeap M)
 -/
 #guard_msgs in
 #check (⌜True⌝ ∗ {{P ∗ P ∗ P ∗ P ∗ P ∗ P ∗ P ∗ P ∗ P ∗ P ∗ P ∗ P}} e
@@ -39,7 +38,7 @@ info: ⌜True⌝ ∗
   {{P ∗ P ∗ P ∗ P ∗ P ∗ P ∗ P ∗ P ∗ P ∗ P ∗ P ∗ P}}
     e
     {{v. Q v ∗ Q v ∗ Q v ∗ Q v ∗ Q v ∗ Q v ∗ Q v ∗ Q v ∗ Q v}}
-    @ E : HPred M
+    @ E : Generic.HPred (GHeap M)
 -/
 #guard_msgs in
 #check (⌜True⌝ ∗ {{P ∗ P ∗ P ∗ P ∗ P ∗ P ∗ P ∗ P ∗ P ∗ P ∗ P ∗ P}} e

@@ -5,8 +5,6 @@ import Indirection.ProgramLogic.HeapLang.Rules
 
 namespace Indirection
 
-open scoped SepLogic
-
 variable {M : Type → Type} [∀ P, RA (M P)] [RAFunctor M]
 
 section Entailment

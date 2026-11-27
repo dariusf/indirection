@@ -1,7 +1,6 @@
 import Indirection.ProgramLogic.HeapLang.Tactics
 
 open scoped Classical
-open scoped SepLogic
 
 namespace Indirection
 open Generic
@@ -27,9 +26,9 @@ theorem authProg_spec :
   apply hoare_pure_sep_l; intro rfl; norm_subst
   apply hoare_bind
   case h1 => hoare_frame hoare_ref; intro v; rfl
-  intro v2; grw [sepStar_ex_r]
-  apply hoare_ex; intro l2; rw [SepLogic.star_assoc]
-  apply hoare_pure_sep_l; intro rfl; rw [SepLogic.star_emp_r]
+  intro v2; grw [sepConj_ex_r]
+  apply hoare_ex; intro l2; rw [sepConj_assoc]
+  apply hoare_pure_sep_l; intro rfl; rw [sepConj_emp_r]
   apply hoare_fork_bind
   · grw [← hoare_post (fun _ => HPred.true_intro)]
     exact hoare_store

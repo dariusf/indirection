@@ -7,7 +7,6 @@ import Indirection.ProgramLogic.GhostState
 public section
 
 open scoped Classical
-open scoped SepLogic
 
 namespace Indirection
 
@@ -139,7 +138,6 @@ theorem wsat_acc {ι : Loc} :
     ((invSlot ι -∗ wsatList S) ∗ regFrag ι)))
   refine sepConj_mono entails_refl (wand_intro_r ?_)
   refine wsat_intro S ?_
-  simp only [Indirection.Xsimpl.fold_sepConj]
   sl_perm ((regAuth (M := M) (RASet.ofList S) ∗ ownDis (Mask.fresh S)) ∗
     ((invSlot ι ∗ (invSlot ι -∗ wsatList S)) ∗ regFrag ι))
   exact sepConj_mono entails_refl (sep_weaken_r.trans wand_elim_r)
@@ -167,7 +165,7 @@ theorem fupd_wand :
 theorem fupd_wand_frame {R : HPred M} :
     ((R ∗ wsat ∗ ownEn E1) ∗ (|={E1,E2}=> P)) ⊢ bupd0 ((R ∗ wsat (M := M) ∗ ownEn E2) ∗ P) := by
   sl_perm R ∗ ((|={E1,E2}=> P) ∗ wsat ∗ ownEn E1)
-  grw [sepStar_mono entails_refl fupd_wand]
+  grw [sepConj_mono entails_refl fupd_wand]
   exact entails_trans bupd0_frame (bupd0_mono (entails_of_eq (by sep_ac)))
 
 theorem bupd_fupd : (|==> P) ⊢ |={E}=> P := by
@@ -267,7 +265,6 @@ private theorem ownInv_close (hι : ι ∈ E) :
     (ownInv ι P ∗ ownDis {ι}) ⊢ ((▷ P) -∗ |={E \ {ι}, E}=> emp) := by
   refine wand_intro_r (fupd_of_wand ?_)
   unfold ownInv
-  simp only [Indirection.Xsimpl.fold_sepConj]
   sl_perm ((wsat (M := M) ∗ regFrag ι) ∗
     ((ownInvP ι P ∗ (▷ P)) ∗ (ownDis {ι} ∗ ownEn (E \ {ι}))))
   grw [wsat_acc]
@@ -332,7 +329,6 @@ theorem ownInv_alloc_fresh (F : Finset Loc) :
   refine entails_trans ?_ bupd_trans
   refine bupd_mono (HPred.ex_elim (fun ι => ?_))
   refine entails_trans sepConj_assoc_mp (sepConj_pure_elim_l (fun hι => ?_))
-  simp only [Indirection.Xsimpl.fold_sepConj]
   rw [Finset.mem_union, not_or] at hι
   have hfresh : (RASet.ofList S).lookup ι = none :=
     Finmap.lookup_eq_none.mpr (fun hmem => hι.1 (Finmap.mem_keys.mpr hmem))
@@ -345,7 +341,6 @@ theorem ownInv_alloc_fresh (F : Finset Loc) :
   grw [← bupd_trans, hreg]
   refine bupd_frame_r.trans ?_
   refine bupd_mono ?_
-  simp only [Indirection.Xsimpl.fold_sepConj]
   grw [ownDis_split_fresh hnot]
   sl_perm ((((regAuth (M := M) (RASet.ofList (ι :: S)) ∗ ownDis (Mask.fresh (ι :: S))) ∗
       (((ownInvP ι P ∗ (▷ P)) ∗ ownDis {ι}) ∗ wsatList S)) ∗

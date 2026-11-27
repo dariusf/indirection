@@ -3,7 +3,6 @@ import Indirection.ProgramLogic.HeapLang.Tactics
 set_option pp.fieldNotation false
 
 open scoped Classical
-open scoped SepLogic
 open scoped Indirection.LangNotation SepNotation
 
 /-! # Symbolic execution -/

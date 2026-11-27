@@ -3,7 +3,6 @@ import Indirection.ProgramLogic.RA.Frac
 import Indirection.ProgramLogic.RA.Prod
 
 open scoped Classical
-open scoped SepLogic
 
 namespace Indirection
 

@@ -6,7 +6,6 @@ public import Indirection.Base.Separation
 @[expose] public section
 
 open scoped Classical
-open scoped Indirection.Concrete
 
 namespace Indirection
 

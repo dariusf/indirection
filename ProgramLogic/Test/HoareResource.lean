@@ -1,6 +1,5 @@
 import Indirection.ProgramLogic.HeapLang.Tactics
 
-open scoped SepLogic
 open scoped Indirection.LangNotation SepNotation
 
 /-! # Hoare triples as resources -/
@@ -39,7 +38,7 @@ example : (emp : HPred _) ⊢ {{(hoare P e Q ∗ P) ∗ (hoare P e Q ∗ P)}} (e
   intro v
   norm_subst
   grw [← hoare_post (fun _ => HPred.true_intro)]
-  grw [← hoare_pre (entails_of_eq (SepLogic.star_comm _ _)), ← hoare_frame]
+  grw [← hoare_pre (entails_of_eq sepConj_comm), ← hoare_frame]
   exact hoare_call
 
 /-! ## Löb: a recursive program -/

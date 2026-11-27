@@ -3,8 +3,6 @@ import Indirection.ProgramLogic.HeapLang.Lang
 import Indirection.ProgramLogic.HeapLang.Heap
 import Indirection.ProgramLogic.HeapLang.PureStep
 
-open scoped SepLogic
-
 namespace Indirection
 
 /-! # Rules for HeapLang -/
@@ -136,7 +134,7 @@ theorem wp_lift_atomic {e : Expr} {A : HPred M} {Φ : Val → HPred M}
   apply HPred.ex_elim; intro v
   apply sepConj_pure_elim_l; rintro ⟨rfl, rfl⟩
   simp only [forkWPs_nil]
-  grw [← sepStar_emp_r_mpr]
+  grw [← sepConj_emp_r_mpr]
   exact sepConj_mono entails_refl wp_val
 
 theorem wp_ref {v : Val} :
@@ -149,7 +147,7 @@ theorem wp_ref {v : Val} :
   · intro σ σ' e' fs hstep
     cases Step.val_head hstep with
     | ref v2 σ2 l hl =>
-      grw [entails_of_eq (SepLogic.star_emp_r _)]
+      grw [entails_of_eq sepConj_emp_r]
       rw [stInterp_eq]
       grw [heap_alloc (v := v) hl]
       apply bupd_mono

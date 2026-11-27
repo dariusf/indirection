@@ -6,7 +6,6 @@ public import Indirection.ProgramLogic.GhostState
 public section
 
 open scoped Classical
-open scoped SepLogic
 
 namespace Indirection
 

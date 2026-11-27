@@ -27,7 +27,7 @@ syntax hoareBlock :=
 
 private def isEmpHead (e : Lean.Expr) : Bool :=
   let f := e.getAppFn
-  f.isConstOf ``SepLogic.emp || f.isConstOf ``Indirection.empSep
+  f.isConstOf ``Indirection.empSep
 
 @[delab app.Indirection.entails]
 def delabHoareGoal : Delab := do

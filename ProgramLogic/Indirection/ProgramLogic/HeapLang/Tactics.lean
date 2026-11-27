@@ -144,8 +144,6 @@ private def specOf : String → Option Name
   | "cas" => some ``Indirection.hoare_cas
   | _ => none
 
-open scoped SepLogic in
-
 /-- `hoare_step` performs one step of symbolic execution on a triple goal.
 
 A pure step is taken with `hoare_pure`. Otherwise the next redex in evaluation

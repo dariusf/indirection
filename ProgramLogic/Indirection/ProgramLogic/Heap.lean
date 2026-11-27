@@ -5,8 +5,6 @@ import Indirection.ProgramLogic.GhostState
 
 public section
 
-open scoped SepLogic
-
 namespace Indirection
 
 /-# The concrete heap -/

@@ -6,8 +6,6 @@ public import Indirection.ProgramLogic.Language
 
 @[expose] public section
 
-open scoped SepLogic
-
 namespace Indirection
 
 /-- The state interpretation: an assertion relating concrete state to logical state -/
@@ -62,17 +60,17 @@ theorem stepPreserve_frame {e : Expr} {σ : State} {K : Expr → State → List 
     {R : HPred M} :
     ((▷ R) ∗ stepPreserve e σ K) ⊢ stepPreserve e σ (fun e' σ' fs => R ∗ K e' σ' fs) := by
   unfold stepPreserve
-  grw [sepStar_all_l]
+  grw [sepConj_all_l]
   apply HPred.all_mono; intro e'
-  grw [sepStar_all_l]
+  grw [sepConj_all_l]
   apply HPred.all_mono; intro σ'
-  grw [sepStar_all_l]
+  grw [sepConj_all_l]
   apply HPred.all_mono; intro fs
-  grw [sepStar_impl_frame_pure]
+  grw [HPred.impl_frame_pure]
   apply HPred.impl_mono_r
-  grw [sepStar_bupd_frame_l]
+  grw [bupd_frame_l]
   apply bupd_mono
-  grw [later_sepStar_mpr]
+  grw [later_sepConj_mpr]
   apply HPred.later_mono
   exact bupd0_frame
 
@@ -267,16 +265,16 @@ theorem wp_frame {e : Expr} {Q : HPred M} {Φ : Val → HPred M} :
         (Q ∗ wpPre s W E e Φ) ⊢ wpPre s W E e (fun v => Q ∗ Φ v) := by
     intro W hW e
     unfold wpPre
-    grw [sepStar_all_l]
+    grw [sepConj_all_l]
     apply HPred.all_mono; intro σ
-    grw [sepStar_wand_l]
+    grw [sepConj_wand_l]
     apply wand_mono entails_refl
     grw [bupd0_frame]
     apply bupd0_mono
     cases hv : toVal e with
-    | some v => exact (entails_of_eq (by sep_ac))
+    | some v => exact (entails_of_eq (by simp only; sep_ac))
     | none =>
-      grw [sepStar_or_later_frame]
+      grw [HPred.or_later_frame]
       apply HPred.and_mono_r
       refine (sepConj_mono HPred.later_intro entails_refl).trans
         (stepPreserve_frame.trans (stepPreserve_mono fun e' σ' fs _ => ?_))
@@ -357,7 +355,7 @@ theorem wp_mask_mono {e : Expr} {Φ : Val → HPred M} (h : ∀ ι, ι ∈ E1 �
   cases hv : toVal e with
   | some v => exact sepConj_assoc_mpr.trans (sepConj_mono (hc σ) entails_refl)
   | none =>
-    grw [sepStar_or_later_frame]
+    grw [HPred.or_later_frame]
     apply HPred.and_mono_r
     refine (sepConj_mono HPred.later_intro entails_refl).trans
       (stepPreserve_frame.trans (stepPreserve_mono fun e' σ' fs _ => ?_))
@@ -418,11 +416,11 @@ theorem wp_lift_step {e : Expr} {A : HPred M} {Φ : Val → HPred M}
     have hplumb : ((stInterp σ ∗ wsat ∗ ownEn E) ∗ (▷ A)) ⊢
         |==> (▷ (bupd0 (stepPost (wp s) E Φ e' σ' fs))) := by
       grw [← bupd_intro]
-      grw [sepStar_mono HPred.later_intro entails_refl]
-      grw [later_sepStar_mpr]
+      grw [sepConj_mono HPred.later_intro entails_refl]
+      grw [later_sepConj_mpr]
       apply HPred.later_mono
       sl_perm (wsat ∗ ownEn E) ∗ (stInterp σ ∗ A)
-      grw [sepStar_mono entails_refl (entails_trans (hbody σ σ' e' fs hstep) bupd0_of_bupd)]
+      grw [sepConj_mono entails_refl (entails_trans (hbody σ σ' e' fs hstep) bupd0_of_bupd)]
       grw [bupd0_frame]
       exact bupd0_mono (entails_of_eq (by simp only [stepPost]; sep_ac))
     exact hplumb k'' (hpred_mono _ hnec hk)
@@ -437,7 +435,7 @@ theorem wp_step_fupd {e : Expr} {Q : HPred M} {Φ : Val → HPred M}
   sl_perm (▷ (|={E2,E1}=> Q)) ∗ ((stInterp σ ∗ wsat ∗ ownEn E2) ∗ wp s E2 e Φ)
   refine (sepConj_mono entails_refl (wp_nonval_elim hnv)).trans ?_
   refine bupd0_frame.trans (bupd0_mono ?_)
-  grw [sepStar_or_later_frame]
+  grw [HPred.or_later_frame]
   apply HPred.and_mono_r
   refine stepPreserve_frame.trans (stepPreserve_mono fun e' σ' fs _ => ?_)
   simp only [stepPost]
@@ -474,7 +472,7 @@ theorem wp_pure_frame_later {e e0 : Expr} {P Q : HPred M} {Φ : Val → HPred M}
     (h : (Q ∗ P) ⊢ wp s E e0 Φ) :
     ((▷ Q) ∗ P) ⊢ wp s E e Φ := by
   grw [← wp_lift_step (A := Q ∗ P) hnv (fun σ _ _ => ⟨e0, σ, [], hred σ⟩) ?_]
-  · grw [sepStar_mono entails_refl HPred.later_intro]
+  · grw [sepConj_mono entails_refl HPred.later_intro]
     exact later_sepConj_mpr
   intro σ σ' e' fs hstep
   obtain ⟨rfl, rfl, rfl⟩ := hdet σ e' σ' fs hstep
@@ -610,7 +608,7 @@ theorem wp_atomic {e : Expr} [inst : Atomic e] {Φ : Val → HPred M} :
   obtain ⟨v, hv⟩ := Option.ne_none_iff_exists'.mp hv'
   obtain rfl : ofVal (Expr := Expr) v = e' := ofVal_toVal hv
   simp only [stepPost, forkWPs_nil]
-  grw [sepStar_mono entails_refl (entails_of_eq (SepLogic.star_emp_r _))]
+  grw [sepConj_mono entails_refl (entails_of_eq sepConj_emp_r)]
   refine wp_val_elim.trans ((bupd0_mono ?_).trans bupd0_trans)
   refine fupd_wand_frame.trans (bupd0_mono ?_)
   exact sepConj_mono entails_refl (entails_trans wp_val sepConj_emp_r_mpr)

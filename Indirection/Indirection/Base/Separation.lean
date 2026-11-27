@@ -143,11 +143,7 @@ theorem sepConj_hereditary (P Q : HPred M) :
 def sepConj (P Q : HPred M) : HPred M :=
   ⟨fun k => ∃ k1 k2, Knot.Join k1 k2 k ∧ P k1 ∧ Q k2, sepConj_hereditary P Q⟩
 
-namespace Concrete
-scoped infixr:61 " ∗ " => sepConj
-end Concrete
-
-open scoped Concrete
+infixr:61 " ∗ " => sepConj
 
 theorem sepConj.intro {P Q : HPred M} {k : Knot M} (a b : M (RawPredAt M k.level))
     (heq : k.resource = a ⬝ b)
@@ -242,9 +238,7 @@ theorem sepConj_or_r {P Q R : HPred M} : (P ∨ₕ Q) ∗ R = (P ∗ R ∨ₕ Q 
 /-- The logic is affine -/
 def empSep : HPred M := Trueₕ
 
-namespace Concrete
-scoped notation:max "⌜" P "⌝" => prop P
-end Concrete
+notation:max "⌜" P "⌝" => prop P
 
 /-- Consequence of affinity -/
 theorem sep_weaken_r {P Q : HPred M} : P ∗ Q ⊢ P := by
@@ -338,9 +332,7 @@ theorem wand_hereditary (P Q : HPred M) :
 def wand (P Q : HPred M) : HPred M :=
   ⟨fun k => ∀ k', necR k k' → ∀ kx kc, Knot.Join k' kx kc → P kx → Q kc, wand_hereditary P Q⟩
 
-namespace Concrete
-scoped infixr:60 " -∗ " => wand
-end Concrete
+infixr:60 " -∗ " => wand
 
 theorem wand.intro {P Q : HPred M} {k : Knot M}
     (h : ∀ k', necR k k' → ∀ x (h_valid : RA.valid (k'.resource ⬝ x)),

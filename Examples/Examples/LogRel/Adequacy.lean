@@ -2,7 +2,6 @@ import Examples.LogRel.Rel
 import Examples.LogRel.Steps
 
 open scoped Classical
-open scoped SepLogic
 open Indirection
 open Indirection.Generic hiding RawPredAt RawKnot Knot HPred
 open Autosubst2

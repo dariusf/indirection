@@ -3,7 +3,6 @@ import Autosubst2.Asimpl
 import Autosubst2.Notation
 
 open scoped Classical
-open scoped SepLogic
 open Indirection
 open Indirection.Generic hiding RawPredAt RawKnot Knot HPred
 open Autosubst2

@@ -9,7 +9,6 @@ open scoped Classical
 namespace Indirection
 
 open Generic
-open scoped Concrete
 
 universe u v
 

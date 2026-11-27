@@ -5,7 +5,6 @@ public import Indirection.ProgramLogic.Logic.Fupd
 public section
 
 open scoped Classical
-open scoped SepLogic
 
 namespace Indirection
 
@@ -29,7 +28,7 @@ theorem two_invariants_open (hne : ι1 ≠ ι2) (h1 : ι1 ∈ E) (h2 : ι2 ∈ E
   have h2' : ι2 ∈ E \ {ι1} := Mask.mem_sdiff.mpr ⟨h2, fun h => hne (Mask.mem_singleton_iff.mp h).symm⟩
   grw [ownInv_acc h1]
   grw [fupd_frame_r, ownInv_acc h2']
-  rw [SepLogic.star_comm]
+  rw [sepConj_comm]
   grw [fupd_frame_r]
   exact fupd_trans
 

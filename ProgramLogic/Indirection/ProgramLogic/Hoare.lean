@@ -1,11 +1,9 @@
 module
 
 public import Indirection.ProgramLogic.Wp
-import all Sep.Xsimpl.Core
+import Sep.Xsimpl.Core
 
 public section
-
-open scoped SepLogic
 
 namespace Indirection
 
@@ -248,21 +246,20 @@ theorem hoare_inv_open_l {e : Expr} [inst : Atomic e] {ι : Loc} {P Q : HPred M}
   set H : HPred M := hoare ((▷ P) ∗ Q) e (fun v => (▷ P) ∗ R v) (E \ {ι}) with hH
   apply hoare_intro persistent_hoare.intro
   apply wand_intro_r
-  simp only [Xsimpl.fold_sepConj]
   grw [show (H ∗ (ownInv ι P ∗ Q)) ⊢ (ownInv ι P ∗ (H ∗ Q)) from entails_of_eq (by sep_ac)]
-  grw [sepStar_mono (show (ownInv ι P : HPred M) ⊢ _ from ownInv_acc hι) entails_refl]
+  grw [sepConj_mono (show (ownInv ι P : HPred M) ⊢ _ from ownInv_acc hι) entails_refl]
   grw [fupd_frame_r]
   grw [← wp_atomic (E1 := E) (E2 := E \ {ι})]
   apply fupd_mono
   set C : HPred M := (▷ P) -∗ |={E \ {ι}, E}=> emp with hC
   grw [show ((((▷ P) ∗ C) ∗ (H ∗ Q))) ⊢ (C ∗ (H ∗ ((▷ P) ∗ Q)))
     from entails_of_eq (by sep_ac)]
-  grw [sepStar_mono entails_refl (hoare_elim)]
+  grw [sepConj_mono entails_refl (hoare_elim)]
   grw [wp_frame]
   apply wp_mono
   intro v
   grw [show (C ∗ ((▷ P) ∗ R v)) ⊢ ((C ∗ (▷ P)) ∗ R v) from entails_of_eq (by sep_ac)]
-  grw [sepStar_mono sepStar_wand_elim_l entails_refl]
+  grw [sepConj_mono wand_elim_l entails_refl]
   exact entails_trans fupd_frame_r (fupd_mono (entails_of_eq sepConj_emp_l))
 
 /-- Invariant opening (and closing) -/
@@ -278,7 +275,7 @@ theorem hoare_inv_alloc_l {e : Expr} {P F : HPred M} {Q : Val → HPred M}
     (h : ∀ ι : Loc, (emp : HPred M) ⊢ hoare (ownInv ι P ∗ F) e Q E) :
     (emp : HPred M) ⊢ hoare ((▷ P) ∗ F) e Q E := by
   refine hoare_of_wp (entails_trans ?_ fupd_wp)
-  grw [sepStar_mono (ownInv_alloc (E := E)) entails_refl]
+  grw [sepConj_mono (ownInv_alloc (E := E)) entails_refl]
   grw [fupd_frame_r]
   apply fupd_mono
   exact ex_sep_elim (fun ι => wp_of_hoare (h ι))
@@ -287,7 +284,7 @@ theorem hoare_inv_alloc_l {e : Expr} {P F : HPred M} {Q : Val → HPred M}
 theorem hoare_inv_alloc {e : Expr} {P : HPred M} {Q : Val → HPred M}
     (h : ∀ ι : Loc, (emp : HPred M) ⊢ hoare (ownInv ι P) e Q E) :
     (emp : HPred M) ⊢ hoare (▷ P) e Q E := by
-  grw [← hoare_pre (sepStar_emp_r_mpr)]
+  grw [← hoare_pre (sepConj_emp_r_mpr)]
   apply hoare_inv_alloc_l; intro ι
   rw [show (ownInv ι P ∗ emp) = ownInv ι P from sepConj_emp_r]
   exact h ι

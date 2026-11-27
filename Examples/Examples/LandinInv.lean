@@ -4,7 +4,6 @@ import Indirection.ProgramLogic.HeapLang.Tactics
 set_option pp.fieldNotation false
 
 open scoped Classical
-open scoped SepLogic
 open scoped Indirection.LangNotation SepNotation
 
 /-! # Landin's knot via an invariant + Löb induction (Lecture notes on Iris, §9) -/
@@ -54,7 +53,7 @@ theorem hoare_myrec {A : Type} (f : Val)
     · hoare_frame hoare_ref
       intro v; rfl
     intro w; norm_subst
-    rw [sepStar_ex_r]
+    rw [sepConj_ex_r]
     apply hoare_ex; intro l
     sl_perm ⌜w = (↑l : Val)⌝ ∗ ((l ↦ᵥ (λᵥ "x", #"x") : HPred M) ∗ P y)
     apply hoare_pure_sep_l; intro rfl
@@ -66,7 +65,7 @@ theorem hoare_myrec {A : Type} (f : Val)
     rw [← myrecBody, ← myrecInv]
     sl_perm ⌜w = (unitᵥ : Val)⌝ ∗ (myrecInv f l ∗ P y)
     apply hoare_pure_sep_l; intro rfl
-    grw [← hoare_pre (sepStar_mono HPred.later_intro entails_refl)]
+    grw [← hoare_pre (sepConj_mono HPred.later_intro entails_refl)]
     apply hoare_inv_alloc_l; intro ι
     have habs : ((∀ₕ z. hoare (inv ι (myrecInv f l) ∗ P z)
           (↑(λᵥ "x", myrecBody f l) @ₑ ↑(arg z)) (Φ z) ⊤)
@@ -89,7 +88,7 @@ theorem hoare_myrec {A : Type} (f : Val)
         intro v; rfl
       intro w; norm_subst
       apply hoare_pure_sep_l; intro rfl
-      rw [SepLogic.star_emp_r]
+      rw [sepConj_emp_r]
       sl_perm ((∀ₕ z. hoare (inv ι (myrecInv f l) ∗ P z)
           (↑(λᵥ "x", myrecBody f l) @ₑ ↑(arg z)) (Φ z) ⊤)
         ∗ inv ι (myrecInv f l)) ∗ P x

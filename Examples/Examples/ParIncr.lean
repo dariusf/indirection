@@ -5,7 +5,6 @@ import Sep.Reordering
 set_option pp.fieldNotation false
 
 open scoped Classical
-open scoped SepLogic
 open scoped Indirection.LangNotation SepNotation
 
 namespace Indirection
@@ -95,7 +94,7 @@ theorem trans_12 {l γ1 γ2 : Loc} {nn : ℤ} :
       |==> ((l ↦ᵥ .int nn ∗ (ownSF γ1 .f ∗ ownSF γ1 .f)) ∗ ownFrac γ2 half) := by
   rw [st1]
   grw [ownSF_update, bupd_mono ownSF_f_dup.1]
-  grw [sepStar_mono sepStar_bupd_frame_l entails_refl]; exact bupd_frame_r
+  grw [sepConj_mono bupd_frame_l entails_refl]; exact bupd_frame_r
 
 /-- Open the protocol invariant around one atomic step -/
 theorem hoare_incrInv_cases {l γ1 γ2 ι : Loc} {nn : ℤ} {P : HPred WInc} {e : Expr}
@@ -108,9 +107,9 @@ theorem hoare_incrInv_cases {l γ1 γ2 ι : Loc} {nn : ℤ} {P : HPred WInc} {e 
       hoare (st3 l γ1 γ2 nn ∗ P) e (fun w => incrInv l γ1 γ2 nn ∗ Q w) (⊤ \ {ι})) :
     (emp : HPred WInc) ⊢ {{inv ι (incrInv l γ1 γ2 nn) ∗ P}} e {{w. Q w}} := by
   grw [← hoare_inv_open_l (Mask.mem_top _), ← hoare_pre_later_l,
-    ← hoare_post (fun v => sepStar_mono (HPred.later_intro) entails_refl)]
+    ← hoare_post (fun v => sepConj_mono (HPred.later_intro) entails_refl)]
   nth_rw 1 [incrInv]
-  rw [sepStar_or_r, sepStar_or_r]
+  rw [sepConj_or_r, sepConj_or_r]
   exact hoare_or (hoare_or h1 h2) h3
 
 /-- The base read establishes `incrLK`'s left disjunct -/
@@ -207,7 +206,7 @@ theorem incr_spec {l γ1 γ2 ι : Loc} {n : ℤ} :
   intro w; norm_subst
   sl_perm (inv ι (incrInv l γ1 γ2 n) ∗ ownFrac γ2 half) ∗ incrLK γ1 n _
   rw [incrLK]
-  rw [sepStar_or_l]
+  rw [sepConj_or_l]
   apply hoare_or
   · -- read `nn`: store `nn+1` from state `A`
     sl_pull ⌜_⌝
@@ -255,11 +254,11 @@ theorem parallel_incr_spec {l : Loc} {n : ℤ} :
   apply hoare_pre_bupd
     (P' := l ↦ᵥ .int n ∗ (∃ₛ γ1, ∃ₛ γ2, ownSF γ1 .s ∗ ownFrac γ2 Frac.one))
   case hP =>
-    nth_grw 1 [sepStar_emp_r_mpr (P := l ↦ᵥ (.int n : Val))]
+    nth_grw 1 [sepConj_emp_r_mpr (P := l ↦ᵥ (.int n : Val))]
     grw [ownSF_ownFrac_alloc]
     exact bupd_frame_l
-  grw [sepStar_ex_l]; apply hoare_ex; intro γ1
-  grw [sepStar_ex_l]; apply hoare_ex; intro γ2
+  grw [sepConj_ex_l]; apply hoare_ex; intro γ1
+  grw [sepConj_ex_l]; apply hoare_ex; intro γ2
   rw [parProg]
   -- split the whole observation fraction into the two per-thread halves
   grw [ownFrac_half.1]

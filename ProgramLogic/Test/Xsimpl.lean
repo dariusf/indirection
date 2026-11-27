@@ -2,7 +2,7 @@ module
 
 public import Indirection.ProgramLogic.Logic.GHeapWorld
 import Sep.FrameInference
-import all Sep.Xsimpl.Core
+import Sep.Xsimpl.Core
 
 public section
 
@@ -13,7 +13,6 @@ namespace Indirection
 variable {M : Type → Type} [∀ P, RA (M P)] [RAFunctor M]
 
 section PrototypeNotation
-open scoped SepLogic
 
 example {P : HPred M} : P ∗ emp ⊢ P := by xsimpl
 
@@ -102,27 +101,8 @@ example {P : HPred M} : P ⊢ emp := by xsimpl
 
 example : (emp : HPred M) ⊢ emp := by xsimpl
 
-/--
-error: unsolved goals
-M : Type → Type
-inst✝¹ : (P : Type) → RA (M P)
-inst✝ : RAFunctor M
-P : HPred M
-⊢ P ⊢ Trueₕ
--/
-#guard_msgs in
 example {P : HPred M} : P ⊢ Trueₕ := by xsimpl
 
-/--
-error: unsolved goals
-case a
-M : Type → Type
-inst✝¹ : (P : Type) → RA (M P)
-inst✝ : RAFunctor M
-P1 P2 : HPred M
-⊢ P1 ⊢ Trueₕ
--/
-#guard_msgs in
 example {P1 P2 : HPred M} : P1 ∗ P2 ⊢ Trueₕ ∗ P2 := by xsimpl
 
 example {P1 P2 P3 : HPred M} : P1 ∗ P2 ∗ P3 ⊢ P3 ∗ P1 := by xsimpl
@@ -157,53 +137,38 @@ example {Q : Prop} {P1 : HPred M} : ∃ F, (P1 ∗ ⌜Q⌝ ⊢ P1 ∗ F) ∧ (Q 
 
 end PrototypeNotation
 
-section ClassNotation
-open scoped SepLogic
+example {P1 P2 P3 : HPred M} : P1 ∗ P2 ∗ P3 ⊢ P3 ∗ P2 ∗ P1 := by xsimpl
 
-example {P : HPred M} :
-    SepLogic.Entails (SepLogic.star P SepLogic.emp) P := by xsimpl
+example {P1 P2 : HPred M} : P1 ⊢ P2 -∗ (P2 ∗ P1) := by xsimpl
 
-example {P1 P2 P3 : HPred M} :
-    SepLogic.Entails (SepLogic.star P1 (SepLogic.star P2 P3))
-      (SepLogic.star P3 (SepLogic.star P2 P1)) := by xsimpl
+example {P1 : HPred M} : (emp : HPred M) ⊢ P1 -∗ P1 := by xsimpl
 
-example {P1 P2 : HPred M} :
-    SepLogic.Entails (SepLogic.star P1 (SepLogic.wand P1 P2)) P2 := by xsimpl
+example {P1 P2 P3 : HPred M} : P1 ∗ P2 ⊢ P1 ∗ (P3 -∗ (P3 ∗ P2)) := by xsimpl
 
-example {A : Type} {a : A} {f : A → HPred M} :
-    SepLogic.Entails (f a) (∃ₛ x, f x) := by xsimpl
+example {P1 P2 P3 : HPred M} (h : ∀ _ : Unit, P2 ⊢ P3) :
+    P1 ∗ P2 ⊢ P1 ∗ P3 := by
+  xsimpl
+  exact h ()
 
-example {Q : Prop} {P : HPred M} :
-    SepLogic.Entails (SepLogic.star (SepLogic.spure Q) P) P := by xsimpl
+section Universes
 
-example {Q : Prop} {P : HPred M} (_hq : Q) :
-    SepLogic.Entails P (SepLogic.star (SepLogic.spure Q) P) :=
-  sepConj_pure_intro_l _hq entails_refl
+example {A : Prop} {a : A} {f : A → HPred M} : f a ⊢ HPred.ex f := by xsimpl
 
-example {A : Type} {a : A} {f : A → HPred M} :
-    SepLogic.Entails (f a) (SepLogic.ex f) := by xsimpl
+example {A : Prop} {f : A → HPred M} {P : HPred M} :
+    HPred.ex f ∗ P ⊢ HPred.ex (fun x => f x ∗ P) := by xsimpl
+
+example {A : Type} {a : A} {f : A → HPred M} : f a ⊢ HPred.ex f := by xsimpl
 
 example {A : Type} {f : A → HPred M} {P : HPred M} :
-    SepLogic.Entails (SepLogic.star (SepLogic.ex f) P)
-      (SepLogic.ex fun x => SepLogic.star (f x) P) := by xsimpl
+    HPred.ex f ∗ P ⊢ HPred.ex (fun x => f x ∗ P) := by xsimpl
 
-example {P : HPred M} : SepLogic.Entails (P ∗ (emp : HPred M)) P := by xsimpl
+example {A : Type 1} {a : A} {f : A → HPred M} : f a ⊢ HPred.ex f := by xsimpl
 
-example {Q : Prop} {P1 P2 : HPred M} :
-    SepLogic.Entails (P1 ∗ ⌜Q⌝ ∗ P2) (⌜Q⌝ ∗ P1 ∗ P2) := by xsimpl
+example {A : Type 1} {f : A → HPred M} {P : HPred M} :
+    HPred.ex f ∗ P ⊢ HPred.ex (fun x => f x ∗ P) := by xsimpl
 
-example {A : Type} {f : A → HPred M} {P : HPred M} :
-    SepLogic.Entails ((∃ₛ x, f x) ∗ P) (∃ₛ x, f x ∗ P) := by xsimpl
+example {P : HPred M} : sepConj empSep P = P := SepLaws.star_emp_l (α := HPred M) P
 
-example {P1 P2 : HPred M} : SepLogic.Entails (P1 ∗ (P1 -∗ P2)) P2 := by xsimpl
-
-example {P1 P2 : HPred M} : SepLogic.Entails P1 (P2 -∗ (P2 ∗ P1)) := by xsimpl
-
-example {P1 : HPred M} : SepLogic.Entails (emp : HPred M) (P1 -∗ P1) := by xsimpl
-
-example {P1 P2 P3 : HPred M} :
-    SepLogic.Entails (P1 ∗ P2) (P1 ∗ (P3 -∗ (P3 ∗ P2))) := by xsimpl
-
-end ClassNotation
+end Universes
 
 end Indirection

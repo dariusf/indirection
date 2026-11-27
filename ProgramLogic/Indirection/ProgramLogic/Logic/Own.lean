@@ -8,8 +8,6 @@ import Mathlib.Data.Fintype.EquivFin
 
 public section
 
-open scoped SepLogic
-
 namespace Indirection
 
 /-! # Membership in the ambient resource -/

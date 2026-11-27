@@ -7,7 +7,6 @@ import Indirection.ProgramLogic.Logic.Sep
 public section
 
 open scoped Classical
-open scoped SepLogic
 
 namespace Indirection
 

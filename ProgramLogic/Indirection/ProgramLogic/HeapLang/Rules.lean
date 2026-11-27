@@ -1,8 +1,6 @@
 import Indirection.ProgramLogic.Hoare
 import Indirection.ProgramLogic.HeapLang.WpRules
 
-open scoped SepLogic
-
 namespace Indirection
 
 local notation "wp" => (Indirection.wp (Expr := Expr))
@@ -191,7 +189,7 @@ theorem hoare_cas_ifz {P F : HPred M} {l : Loc} {v1 v2 : Val} {S : Val → HPred
   apply hoare_bind (h1 := hcas)
   intro w
   simp only [Expr.subst', Expr.subst, ↓reduceIte]
-  grw [← hoare_pre sepStar_ex_l_mp]
+  grw [← hoare_pre (entails_of_eq sepConj_ex_l)]
   apply hoare_ex; intro v
   grw [← hoare_pre (entails_of_eq (show (F ∗ (⌜w = .int (casRes v1 v)⌝ ∗ S v)) =
     (⌜w = .int (casRes v1 v)⌝ ∗ (F ∗ S v)) from by sep_ac))]

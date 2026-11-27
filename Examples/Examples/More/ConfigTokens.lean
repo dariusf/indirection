@@ -3,8 +3,6 @@ import Indirection.ProgramLogic.RA.Frac
 import Indirection.ProgramLogic.RA.Prod
 import Examples.More.SFtok
 
-open scoped SepLogic
-
 namespace Indirection
 open Generic
 
@@ -50,18 +48,18 @@ theorem ownSF_ownFrac_alloc :
   have hvs : RA.valid ((none, some SFtok.s) : Config) := ⟨trivial, trivial⟩
   have hv1 : RA.valid ((some Frac.one, none) : Config) := by
     refine ⟨?_, trivial⟩; change (1 : ℚ) ≤ 1; norm_num
-  grw [sepStar_emp_r_mpr (P := (emp : HPred M))]
-  grw [sepStar_mono (own_alloc hvs) (own_alloc hv1)]
-  grw [sepStar_bupd_frame_r]
-  grw [bupd_mono sepStar_bupd_frame_l]
+  grw [sepConj_emp_r_mpr (P := (emp : HPred M))]
+  grw [sepConj_mono (own_alloc hvs) (own_alloc hv1)]
+  grw [bupd_frame_r]
+  grw [bupd_mono bupd_frame_l]
   grw [bupd_trans]
   apply bupd_mono
-  grw [sepStar_ex_r]
+  grw [sepConj_ex_r]
   apply HPred.ex_elim; intro γ1
-  grw [sepStar_ex_l]
+  grw [sepConj_ex_l]
   apply HPred.ex_elim; intro γ2
-  refine entails_trans ?_ (sepEx_intro γ1)
-  refine entails_trans ?_ (sepEx_intro γ2)
+  refine entails_trans ?_ (HPred.ex_intro γ1)
+  refine entails_trans ?_ (HPred.ex_intro γ2)
   rfl
 
 theorem ownFrac_split {γ : Loc} {p q : Frac} :
