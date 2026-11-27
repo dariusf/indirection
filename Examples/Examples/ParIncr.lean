@@ -18,9 +18,8 @@ universe u v
 
 abbrev WInc : Type → Type := RASumF (ConstRA Config) (BaseCell Val)
 
-/-- `incr l = let x = !l in l := x + 1`. -/
 def incr (l : Loc) : Expr :=
-  letₑ "n" := !l in (l ← #"n" +ₑ 1)
+  [e| let n = !~l in ~l := n + 1]
 
 /-! A three-state protocol:
 
@@ -129,7 +128,7 @@ theorem incrLK_step {γ1 : Loc} {nn : ℤ} :
 /-- Load, opening the increment invariant -/
 theorem incr_load_spec {l γ1 γ2 ι : Loc} {nn : ℤ} :
     (emp : HPred _) ⊢ {{inv ι (incrInv l γ1 γ2 nn) ∗ ownFrac γ2 half}}
-      (!l)
+      [e| !~l]
       {{w. ownFrac γ2 half ∗ incrLK γ1 nn w}} := by
   apply hoare_incrInv_cases
   · -- state 1: read `nn`; record the base knowledge, close state 1 unchanged
@@ -152,7 +151,7 @@ theorem incr_load_spec {l γ1 γ2 ι : Loc} {nn : ℤ} :
 /-- Store from the base read (A) -/
 theorem incr_store_A {l γ1 γ2 ι : Loc} {nn : ℤ} :
     (emp : HPred _) ⊢ {{inv ι (incrInv l γ1 γ2 nn) ∗ ownFrac γ2 half}}
-      (l ← (nn + 1 : ℤ)) {{_w. ownSF γ1 .f}} := by
+      [e| ~l := ~(nn + 1)] {{_w. ownSF γ1 .f}} := by
   apply hoare_incrInv_cases
   · -- state 1: complete the increment via the ghost `st1 → st2` transition,
     -- deposit the half, keep a duplicated `F`
@@ -177,7 +176,7 @@ theorem incr_store_A {l γ1 γ2 ι : Loc} {nn : ℤ} :
 /-- Store from the advanced read (B) -/
 theorem incr_store_B {l γ1 γ2 ι : Loc} {nn : ℤ} :
     (emp : HPred _) ⊢ {{(inv ι (incrInv l γ1 γ2 nn) ∗ ownFrac γ2 half) ∗ ownSF γ1 .f}}
-      (l ← (nn + 2 : ℤ)) {{_w. ownSF γ1 .f}} := by
+      [e| ~l := ~(nn + 2)] {{_w. ownSF γ1 .f}} := by
   sl_pull (inv ι _)
   apply hoare_incrInv_cases
   · -- state 1: impossible, the held `F` clashes with `S`
@@ -222,11 +221,11 @@ theorem incr_spec {l γ1 γ2 ι : Loc} {n : ℤ} :
     exact incr_store_B
 
 def parProg (l : Loc) : Expr :=
-  incr l || (incr l ;; !l)
+  [e| fork ~(incr l); ~(incr l); !~l]
 
 theorem incr_load_final {l γ1 γ2 ι : Loc} {n : ℤ} :
     (emp : HPred _) ⊢ {{inv ι (incrInv l γ1 γ2 n) ∗ ownSF γ1 .f}}
-      (!l)
+      [e| !~l]
       {{w. prop (w = .int (n + 1)) ∨ₕ prop (w = .int (n + 2))}} := by
   apply hoare_incrInv_cases
   · -- state 1: impossible, the held `F` clashes with `S`
@@ -275,7 +274,7 @@ theorem parallel_incr_spec {l : Loc} {n : ℤ} :
   · -- forked thread: run `incr` to the trivial post
     hoare_frame incr_spec
     intro; apply HPred.true_intro
-  · -- main thread: `incr ℓ ;; !ℓ`
+  · -- main thread
     norm_subst
     grw [ownInv_dup]
     apply hoare_bind

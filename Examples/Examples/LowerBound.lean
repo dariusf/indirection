@@ -12,7 +12,7 @@ section
 
 /-! ## Example 8.4, *Lecture Notes on Iris*.
 
-`incr ℓ || (incr ℓ ;; !ℓ)` returns some value `≥ n`, using the invariant `∃m. m ≥ n ∧ ℓ ↦ m`. -/
+Prove that `parProg` returns some value `≥ n`, using the invariant `∃m. m ≥ n ∧ ℓ ↦ m`. -/
 
 variable {M : Type → Type} [∀ P, RA (M P)]
   [StdRA M] -- No other ghost state required
@@ -30,7 +30,7 @@ theorem lbInv_intro {l : Loc} {n m : ℤ} (hm : n ≤ m) :
   rw [lbInv]; xsimpl
 
 theorem lbInv_load_open {l : Loc} {n : ℤ} {E : Mask} :
-    (emp : HPred M) ⊢ hoare (▷ lbInv l n) (!l)
+    (emp : HPred M) ⊢ hoare (▷ lbInv l n) [e| !~l]
       (fun w => (▷ lbInv l n) ∗ ⌜∃ m : ℤ, w = .int m ∧ n ≤ m⌝) E := by
   grw [← hoare_pre_later]
   nth_rw 1 [lbInv]
@@ -46,12 +46,12 @@ theorem lbInv_load_open {l : Loc} {n : ℤ} {E : Mask} :
 section Unital
 
 theorem load_lb_spec_at {l ι : Loc} {E : Mask} (hι : ι ∈ E) {n : ℤ} :
-    (emp : HPred M) ⊢ hoare (inv ι (lbInv l n)) (!l)
+    (emp : HPred M) ⊢ hoare (inv ι (lbInv l n)) [e| !~l]
       (fun w => ⌜∃ m : ℤ, w = .int m ∧ n ≤ m⌝) E := by
   grw [← hoare_inv_open hι]; exact lbInv_load_open
 
 theorem lbInv_store_open {l : Loc} {n j : ℤ} {E : Mask} (hj : n ≤ j) :
-    (emp : HPred M) ⊢ hoare (▷ lbInv l n) (l ← ↑j)
+    (emp : HPred M) ⊢ hoare (▷ lbInv l n) [e| ~l := ~j]
       (fun _ => (▷ lbInv l n) ∗ emp) E := by
   grw [← hoare_pre_later]
   nth_rw 1 [lbInv]
@@ -63,7 +63,7 @@ theorem lbInv_store_open {l : Loc} {n j : ℤ} {E : Mask} (hj : n ≤ j) :
   grw [← HPred.later_intro (P := lbInv l n), lbInv_intro hj]
 
 theorem store_lb_spec_at {l ι : Loc} {E : Mask} (hι : ι ∈ E) {n j : ℤ} (hj : n ≤ j) :
-    (emp : HPred M) ⊢ hoare (inv ι (lbInv l n)) (l ← ↑j) (fun _ => emp) E := by
+    (emp : HPred M) ⊢ hoare (inv ι (lbInv l n)) [e| ~l := ~j] (fun _ => emp) E := by
   grw [← hoare_inv_open hι]; exact lbInv_store_open hj
 
 -- incr preserves the invariant

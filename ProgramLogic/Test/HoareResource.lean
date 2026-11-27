@@ -32,7 +32,7 @@ example :
   nth_grw 1 [persistent_hoare.dup]
   xsimpl
 
-example : (emp : HPred _) ⊢ {{(hoare P e Q ∗ P) ∗ (hoare P e Q ∗ P)}} (e ;; e)
+example : (emp : HPred _) ⊢ {{(hoare P e Q ∗ P) ∗ (hoare P e Q ∗ P)}} [e| ~e; ~e]
     {{_v. Trueₕ}} := by
   apply hoare_bind (h1 := by grw [← hoare_frame (R := hoare P e Q ∗ P)]; exact hoare_call)
   intro v
@@ -49,7 +49,7 @@ theorem hoare_rec_call {f x : Binder} {body : Expr} {a : Val} {Φ : Val → HPre
     (emp : HPred _) ⊢ {{P}} (.app (.val (.recv f x body)) (.val a)) {{v. Φ v}} :=
   hoare_rec_spec (wp_of_hoare h)
 
-def loopProg : Expr := ↑(μᵥ "f" "x", #"f" @ₑ #"x") @ₑ ↑unitᵥ
+def loopProg : Expr := [e| ~[v| rec f x -> f x] ()]
 
 theorem loop_spec {Φ : Val → HPred M} : (emp : HPred _) ⊢ {{(emp : HPred M)}} loopProg {{v. Φ v}} :=
   hoare_rec_call hoare_call

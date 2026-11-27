@@ -23,7 +23,7 @@ syntax hoarePost := (ident ". ")? term
 
 syntax hoareBlock :=
   ("CTX " term ppLine)? "PRE " term ppLine "POST " hoarePost ppLine
-  ("MASK " term ppLine)? "CODE " term
+  ("MASK " term ppLine)? "CODE" ppHardSpace term
 
 private def isEmpHead (e : Lean.Expr) : Bool :=
   let f := e.getAppFn

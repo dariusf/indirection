@@ -20,14 +20,17 @@ section
 
 variable {M : Type → Type} [∀ P, RA (M P)] [StdRA M]
 
-abbrev knotBody (l : Loc) : Expr :=
-  ifz #"n" then 1 else
-    (letₑ "m" := #"n" +ₑ (-1 : ℤ) in letₑ "g" := !l in letₑ "k" := #"g" @ₑ #"m" in #"n" *ₑ #"k")
+abbrev knotBody (l : Loc) : Expr := [e|
+  ifz n then 1 else
+    let m = n + -1 in
+    let g = !~l in
+    let k = g m in
+    n * k]
 
 theorem knot_call_spec (l : Loc) : ∀ m : ℕ,
-    (emp : HPred M) ⊢ {{l ↦ᵥ (λᵥ "n", knotBody l)}}
-    (↑(λᵥ "n", knotBody l) @ₑ ↑(m : ℤ))
-    {{v. ⌜v = .int (m.factorial : ℕ)⌝ ∗ l ↦ᵥ (λᵥ "n", knotBody l)}} := by
+    (emp : HPred M) ⊢ {{l ↦ᵥ [v| fun n -> ~(knotBody l)]}}
+    [e| ~[v| fun n -> ~(knotBody l)] ~(m : ℤ)]
+    {{v. ⌜v = .int (m.factorial : ℕ)⌝ ∗ l ↦ᵥ [v| fun n -> ~(knotBody l)]}} := by
   intro m
   induction m with
   | zero =>
@@ -52,15 +55,15 @@ theorem knot_call_spec (l : Loc) : ∀ m : ℕ,
     xsimpl
 
 -- Allocate location, overwrite it with closure (which captures the location), then call what is at the location
-def knotProg (n : ℕ) : Expr :=
-  letₑ "r" := refₑ ↑(λᵥ "x", 0) in
-  #"r" ← (λₑ "n", ifz #"n" then 1 else
-    letₑ "m" := #"n" +ₑ (-1 : ℤ) in
-    letₑ "g" := !(#"r") in
-    letₑ "k" := #"g" @ₑ #"m" in
-    #"n" *ₑ #"k") ;;
-  letₑ "g" := !(#"r") in
-  #"g" @ₑ ↑(n : ℤ)
+def knotProg (n : ℕ) : Expr := [e|
+  let r = ref ~[v| fun x -> 0] in
+  r := (fun n -> ifz n then 1 else
+    let m = n + -1 in
+    let g = !r in
+    let k = g m in
+    n * k);
+  let g = !r in
+  g ~(n : ℤ)]
 
 theorem knot_spec (n : ℕ) :
     (emp : HPred M) ⊢ {{ emp }} (knotProg n) {{ v. prop (v = .int (n.factorial : ℕ)) }} := by

@@ -12,11 +12,12 @@ section AuthExample
 variable {M : Type → Type} [∀ P, RA (M P)] [StdRA M]
 
 def authProg : Expr :=
-  letₑ "l1" := refₑ 0 in
-  letₑ "l2" := refₑ 0 in
-  forkₑ (#"l2" ← 1) ;;
-  #"l1" ← 7 ;;
-  !(#"l1")
+  [e|
+    let l1 = ref 0 in
+    let l2 = ref 0 in
+    fork (l2 := 1);
+    l1 := 7;
+    !l1]
 
 theorem authProg_spec :
     (emp : HPred M) ⊢ hoare emp authProg
