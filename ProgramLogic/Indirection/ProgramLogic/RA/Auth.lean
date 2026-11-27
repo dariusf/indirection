@@ -33,8 +33,8 @@ instance instAuthRA {A : Type u} [URA A] : RA (Auth A) where
   op := Auth.op
   valid := Auth.valid
   pcore := Auth.pcore
-  op_comm a b := by simp only [Auth.op, RA.op_comm]
-  op_assoc a b c := by simp only [Auth.op, RA.op_assoc]
+  op_comm a b := by simp only [Auth.op, RA.op_comm]; rfl
+  op_assoc a b c := by simp only [Auth.op, RA.op_assoc]; rfl
   valid_op_left a b h := by
     obtain ⟨a1, a2⟩ := a; obtain ⟨b1, b2⟩ := b
     cases a1 with

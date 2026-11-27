@@ -4,9 +4,6 @@ defaultTargets = ["ProgramLogic"]
 testDriver = "Test"
 packagesDir = "../.lake/packages"
 
-[leanOptions]
-backward.isDefEq.respectTransparency = false
-
 [[require]]
 name = "indirection"
 path = "../Indirection"

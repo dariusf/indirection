@@ -3,9 +3,6 @@ version = "0.1.0"
 defaultTargets = ["Examples"]
 packagesDir = "../.lake/packages"
 
-[leanOptions]
-backward.isDefEq.respectTransparency = false
-
 [[require]]
 name = "indirection-program-logic"
 path = "../ProgramLogic"

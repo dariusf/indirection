@@ -76,11 +76,11 @@ theorem toPredAt_consistent : (n : ℕ) → (x : carrier (M := M) n) →
     intro φ hφ
     obtain ⟨χ, hχeq, hχ⟩ := hφ
     refine ⟨_, ?_, x.property χ hχ⟩
-    have h : RAMap.map Prod.fst (RAMap.map (toPredAt (n + 1)) χ)
-        = RAMap.map (toPredAt n) (RAMap.map (fun y => y.val.prev) χ) := by
-      rw [← RAMap.map_comp, ← RAMap.map_comp]; rfl
-    rw [Res.val_map, ← hχeq]
-    exact h.symm
+    calc RAMap.map (toPredAt n) (RAMap.map (fun y => y.val.prev) χ)
+        = RAMap.map (toPredAt n ∘ fun y => y.val.prev) χ := (RAMap.map_comp _ _ χ).symm
+      _ = RAMap.map (Prod.fst ∘ toPredAt (n + 1)) χ := rfl
+      _ = RAMap.map Prod.fst (RAMap.map (toPredAt (n + 1)) χ) := RAMap.map_comp _ _ χ
+      _ = RAMap.map Prod.fst φ.val := congrArg _ hχeq
 
 end
 

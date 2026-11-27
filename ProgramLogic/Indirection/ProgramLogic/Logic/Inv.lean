@@ -91,7 +91,9 @@ theorem ownInvP_agree {ι : Loc} {P Q : HPred M} :
   have hQk : ownInvP ι Q k := sep_weaken_l k hk
   have hlt : k2.level < k.level := Nat.lt_of_le_of_lt hk2 (laterR_level hl)
   have h := congrFun (ownInvP_approx_eq hPk hQk) k2
-  rw [approx_lt hlt, approx_lt hlt] at h
+  have h1 : approx k.level P.1 k2 = P.1 k2 := approx_lt hlt
+  have h2 : approx k.level Q.1 k2 = Q.1 k2 := approx_lt hlt
+  rw [h1, h2] at h
   exact Iff.of_eq h
 
 theorem ownInvP_agree_later {ι : Loc} {P Q : HPred M} :
