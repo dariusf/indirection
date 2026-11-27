@@ -26,18 +26,18 @@ How is the informal notion of "looks at" expressed?
 Formally, `f` is contractive if, assuming (arbitrary arguments of `f`) `P` and `Q` agree below `k`, `f P` and `f Q` agree at `k`.
 This means that the function does not depend on its argument at the level of `k` or above. -/
 def Contractive {X : Type} (f : (X → HPred M) → (X → HPred M)) : Prop :=
-  ∀ (P Q : X → HPred M), ∀ k : Knot M,
-    (∀ x (k' : Knot M), k'.level < k.level → (P x k' ↔ Q x k')) →
-    ∀ x, f P x k ↔ f Q x k
+  ∀ (P Q : X → HPred M), ∀ k1 : Knot M,
+    (∀ x (k2 : Knot M), k2.level < k1.level → (P x k2 ↔ Q x k2)) →
+    ∀ x, f P x k1 ↔ f Q x k1
 
-/-- Unlike a contractive function, a nonexpansive function may look at `P` at `k`'s level.
+/-- Unlike a contractive function, a nonexpansive function may look at `P` at `k1`'s level.
 
 * `fun X x => R x ∧ₕ X x` is nonexpansive but not contractive
 * `fun X x => R x ∧ₕ ▷ X x` is nonexpansive, as every contractive function is nonexpansive (`contractive_nonexpansive`).
-* `fun X x => prop (∀ k, X x k)` is not nonexpansive: it asks about `X` at every level, including those above `k`. -/
+* `fun X x => prop (∀ k1, X x k1)` is not nonexpansive: it asks about `X` at every level, including those above `k1`. -/
 def Nonexpansive {X : Type} (f : (X → HPred M) → (X → HPred M)) : Prop :=
-  ∀ (P Q : X → HPred M), ∀ k : Knot M,
-    (∀ x (k' : Knot M), k'.level ≤ k.level → (P x k' ↔ Q x k')) → ∀ x, f P x k ↔ f Q x k
+  ∀ (P Q : X → HPred M), ∀ k1 : Knot M,
+    (∀ x (k2 : Knot M), k2.level ≤ k1.level → (P x k2 ↔ Q x k2)) → ∀ x, f P x k1 ↔ f Q x k1
 
 theorem contractive_nonexpansive {X : Type} {f : (X → HPred M) → (X → HPred M)}
     (h : Contractive f) : Nonexpansive f := by
@@ -121,10 +121,10 @@ theorem fixpoint_unfold {X : Type} (f : (X → HPred M) → (X → HPred M)) (h 
 theorem fixpoint_ind {X Y : Type} {f : (X → HPred M) → (X → HPred M)}
     (hf : Contractive f)
     (A B : (X → HPred M) → Y → HPred M)
-    (hA : ∀ (W1 W2 : X → HPred M) (y : Y) (k : Knot M),
-      (∀ x (k' : Knot M), k'.level ≤ k.level → (W1 x k' ↔ W2 x k')) → A W1 y k → A W2 y k)
-    (hB : ∀ (W1 W2 : X → HPred M) (y : Y) (k : Knot M),
-      (∀ x (k' : Knot M), k'.level ≤ k.level → (W1 x k' ↔ W2 x k')) → B W1 y k → B W2 y k)
+    (hA : ∀ (W1 W2 : X → HPred M) (y : Y) (k1 : Knot M),
+      (∀ x (k2 : Knot M), k2.level ≤ k1.level → (W1 x k2 ↔ W2 x k2)) → A W1 y k1 → A W2 y k1)
+    (hB : ∀ (W1 W2 : X → HPred M) (y : Y) (k1 : Knot M),
+      (∀ x (k2 : Knot M), k2.level ≤ k1.level → (W1 x k2 ↔ W2 x k2)) → B W1 y k1 → B W2 y k1)
     (hbase : ∀ y, A (fun _ => Falseₕ) y ⊢ B (fun _ => Falseₕ) y)
     (hstep : ∀ W, (∀ y, A W y ⊢ B W y) → ∀ y, A (f W) y ⊢ B (f W) y) :
     ∀ y, A (fixpoint f hf) y ⊢ B (fixpoint f hf) y := by
@@ -133,13 +133,13 @@ theorem fixpoint_ind {X Y : Type} {f : (X → HPred M) → (X → HPred M)}
     induction n with
     | zero => exact hstep _ hbase
     | succ n ih => exact hstep _ ih
-  intro y k hk
-  have hagree : ∀ x (k' : Knot M), k'.level ≤ k.level →
-      (fixpoint f hf x k' ↔ fixpoint' f (k.level + 1) x k') := by
-    intro x k' hle
-    exact fixpoint'_unage hf k'.level (k.level + 1) x k' (Nat.le_refl _) (by omega)
-  exact hB _ _ y k (fun x k' hle => (hagree x k' hle).symm)
-    (happrox (k.level + 1) y k (hA _ _ y k hagree hk))
+  intro y k1 hk
+  have hagree : ∀ x (k2 : Knot M), k2.level ≤ k1.level →
+      (fixpoint f hf x k2 ↔ fixpoint' f (k1.level + 1) x k2) := by
+    intro x k2 hle
+    exact fixpoint'_unage hf k2.level (k1.level + 1) x k2 (Nat.le_refl _) (by omega)
+  exact hB _ _ y k1 (fun x k2 hle => (hagree x k2 hle).symm)
+    (happrox (k1.level + 1) y k1 (hA _ _ y k1 hagree hk))
 
 theorem fixpoint_mono {X : Type} {f g : (X → HPred M) → (X → HPred M)}
     (hf : Contractive f) (hg : Contractive g)

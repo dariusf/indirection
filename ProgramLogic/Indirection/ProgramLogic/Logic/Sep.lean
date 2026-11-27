@@ -46,7 +46,7 @@ instance (priority := low) instAffineSepLawsHPred :
   star_emp_r := fun _ => sepConj_emp_r
   star_ex := fun _ _ => sepConj_ex_r
   entails_refl := fun _ => entails_refl
-  entails_trans := entails_trans
+  entails_trans := entails.trans
   entails_antisym := entails_antisym
   frame_r := sepConj_mono_r
   frame_l := sepConj_mono_l
@@ -79,7 +79,7 @@ variable {M : Type → Type} [∀ P, URA (M P)] [RAFunctor M]
 @[gcongr]
 theorem entails_imp_entails {P1 P1' P2 P2' : HPred M} (h1 : P1' ⊢ P1) (h2 : P2 ⊢ P2') :
     (P1 ⊢ P2) → (P1' ⊢ P2') :=
-  fun h => entails_trans h1 (entails_trans h h2)
+  fun h => entails.trans h1 (entails.trans h h2)
 
 attribute [gcongr] sepConj_mono bupd_mono persistently_mono
 attribute [gcongr] HPred.later_mono HPred.diamond_mono HPred.or_mono

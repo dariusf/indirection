@@ -77,7 +77,7 @@ theorem poolWP_step {T T' : List Expr} {σ σ' : State}
       obtain ⟨k', hlev', hProd⟩ :=
         wp_step_fork_frame (Φ := Φ) (R := forkWPs (wp s) ts2) hs (E0 k hk) hlev
       refine ⟨k', hlev', ?_⟩
-      exact (entails_trans
+      exact (entails.trans
         (show _ ⊢ (stInterp σ' ∗ wsat ∗ ownEn ⊤) ∗ (wp s ⊤ e' Φ ∗ (forkWPs (wp s) ts2 ∗ forkWPs (wp s) fs))
           from entails_of_eq (by sep_ac))
         (sepConj_mono entails_refl

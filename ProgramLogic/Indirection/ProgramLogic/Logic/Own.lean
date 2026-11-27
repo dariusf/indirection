@@ -293,7 +293,7 @@ theorem own_bupd {γ : Loc} {g : A} {B : A → Prop}
     (fun n c hv => by
       obtain ⟨_, ⟨_, ⟨b, hB, rfl⟩, rfl⟩, hvm⟩ := RAMap.single_update (constCellOf_update hupd) c hv
       exact ⟨_, ⟨⟨b, hB⟩, rfl⟩, hvm⟩)
-  refine entails_trans hstep (bupd_mono ?_)
+  refine entails.trans hstep (bupd_mono ?_)
   rintro k ⟨x, hx⟩
   exact ⟨x.1, sepConj_pure_intro_l x.2 entails_refl k hx⟩
 
@@ -313,7 +313,7 @@ theorem own_alloc {g : A} (hg : RA.valid g) :
 
 theorem own_valid {γ : Loc} {g : A} :
     own (M := M) γ g ⊢ ⌜RA.valid g⌝ := by
-  apply entails_trans (Own_valid (M := GHeap M)
+  apply entails.trans (Own_valid (M := GHeap M)
     (ha := (constCellOf_coherent (M := M) g).single γ))
   apply valid_elim
   intro n hv
@@ -349,7 +349,7 @@ theorem own_op_valid {γ : Loc} {g1 g2 : A} :
 theorem own_op_invalid {γ : Loc} {g1 g2 : A}
     (hbad : ¬ RA.valid (g1 ⬝ g2)) :
     (own (M := M) γ g1 ∗ own γ g2) ⊢ |==> (Falseₕ : HPred M) := by
-  apply entails_trans own_op_valid
+  apply entails.trans own_op_valid
   apply sepConj_pure_elim_l
   intro hval
   exact absurd hval hbad

@@ -17,7 +17,7 @@ example : (|={E1,E2}=> |==> P) ⊢ |={E1,E2}=> P := by
 
 example (hι : ι ∈ E) : ownInv (M := M) ι P ⊢ |={E}=> emp := by
   grw [ownInv_acc hι]
-  refine entails_trans (fupd_mono wand_elim_r) ?_
+  refine entails.trans (fupd_mono wand_elim_r) ?_
   exact fupd_trans
 
 theorem two_invariants_open (hne : ι1 ≠ ι2) (h1 : ι1 ∈ E) (h2 : ι2 ∈ E) :

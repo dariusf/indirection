@@ -58,8 +58,8 @@ theorem ownSF_ownFrac_alloc :
   apply HPred.ex_elim; intro γ1
   grw [sepConj_ex_l]
   apply HPred.ex_elim; intro γ2
-  refine entails_trans ?_ (HPred.ex_intro γ1)
-  refine entails_trans ?_ (HPred.ex_intro γ2)
+  refine entails.trans ?_ (HPred.ex_intro γ1)
+  refine entails.trans ?_ (HPred.ex_intro γ2)
   rfl
 
 theorem ownFrac_split {γ : Loc} {p q : Frac} :

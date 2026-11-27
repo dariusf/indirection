@@ -137,7 +137,7 @@ theorem agree_symm {P Q : HPred M} : (P ≡ₕ Q) ⊢ (Q ≡ₕ P) := fun _ h k1
 
 theorem agree_elim {P Q : HPred M} : ((P ≡ₕ Q) ∗ P) ⊢ Q := by
   rintro k ⟨_, _, ⟨x1, x2, heq, rfl, rfl⟩, h1, h2⟩
-  refine hpred_kext Q (k' := k) ?_ ((h1 (Knot.mk' x2 (RA.valid_op_right_of_eq heq k.property))
+  refine hpred_kext Q (k2 := k) ?_ ((h1 (Knot.mk' x2 (RA.valid_op_right_of_eq heq k.property))
     (Nat.le_refl _)).mp h2)
   exact kext_of_op (z := x1)
     (congrArg (fun y => (⟨k.level, y⟩ : RawKnot M)) (heq.trans (RA.op_comm x1 x2)))

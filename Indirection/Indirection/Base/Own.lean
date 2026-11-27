@@ -118,11 +118,11 @@ theorem Own_split {a b : ∀ n, M (RawPredAt M n)} {ha : Coherent a} {hb : Coher
 
 theorem Own_combine {a b : ∀ n, M (RawPredAt M n)} {ha : Coherent a} {hb : Coherent b} :
     Own a ha ∗ Own b hb ⊢ Own _ (ha.op hb) := by
-  rintro ⟨⟨n, x⟩, hv⟩ ⟨_, _, ⟨x₁, x₂, heq, rfl, rfl⟩, h₁, h₂⟩
-  dsimp only [Knot.level, Knot.resource] at heq h₁ h₂
+  rintro ⟨⟨n, x⟩, hv⟩ ⟨_, _, ⟨x1, x2, heq, rfl, rfl⟩, h1, h2⟩
+  dsimp only [Knot.level, Knot.resource] at heq h1 h2
   show a n ⬝ b n ≼ x
   rw [heq]
-  exact RA.incl_op h₁ h₂
+  exact RA.incl_op h1 h2
 
 theorem Own_op {a b : ∀ n, M (RawPredAt M n)} {ha : Coherent a} {hb : Coherent b} :
     Own _ (ha.op hb) = Own a ha ∗ Own b hb :=

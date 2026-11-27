@@ -201,12 +201,12 @@ def age1 : Knot M → Option (Knot M)
   | ⟨⟨0, _⟩, _⟩ => none
   | ⟨⟨_ + 1, φ⟩, hv⟩ => some ⟨⟨_, RAFunctor.map (·.1) φ⟩, RAFunctor.map_valid _ _ hv⟩
 
-def age (k k' : Knot M) : Prop := age1 k = some k'
+def age (k1 k2 : Knot M) : Prop := age1 k1 = some k2
 
 /-! ### Basic properties -/
 
-theorem age_level {k k' : Knot M} (h : age k k') : k'.level + 1 = k.level := by
-  obtain ⟨⟨n, φ⟩, hv⟩ := k
+theorem age_level {k1 k2 : Knot M} (h : age k1 k2) : k2.level + 1 = k1.level := by
+  obtain ⟨⟨n, φ⟩, hv⟩ := k1
   cases n with
   | zero => exact absurd h (by simp [age, age1])
   | succ m =>
@@ -222,12 +222,12 @@ def necR : Knot M → Knot M → Prop := Star age
 
 /-! ### Level lemmas for the aging relations -/
 
-theorem laterR_level {k k' : Knot M} (h : laterR k k') : k'.level < k.level := by
+theorem laterR_level {k1 k2 : Knot M} (h : laterR k1 k2) : k2.level < k1.level := by
   induction h with
   | single hage => have := age_level hage; omega
   | tail _ hage ih => have := age_level hage; omega
 
-theorem necR_level {k k' : Knot M} (h : necR k k') : k'.level ≤ k.level := by
+theorem necR_level {k1 k2 : Knot M} (h : necR k1 k2) : k2.level ≤ k1.level := by
   induction h with
   | refl => exact Nat.le_refl _
   | tail _ hage ih => have := age_level hage; omega
@@ -242,23 +242,23 @@ theorem necR_of_age_laterR {k1 k2 k3 : Knot M}
 
 /-! ## Resource extension -/
 
-def kext (k k' : Knot M) : Prop :=
-  ∃ z : M (RawPredAt M k.level), k'.val = ⟨k.level, k.resource ⬝ z⟩
+def kext (k1 k2 : Knot M) : Prop :=
+  ∃ z : M (RawPredAt M k1.level), k2.val = ⟨k1.level, k1.resource ⬝ z⟩
 
 theorem kext_refl (k : Knot M) : kext k k :=
   ⟨URA.unit, congrArg (fun y => (⟨k.level, y⟩ : RawKnot M))
     (URA.unit_op_right k.resource).symm⟩
 
-theorem kext_of_op {k k' : Knot M} {z : M (RawPredAt M k.level)}
-    (h : k'.val = ⟨k.level, k.resource ⬝ z⟩) : kext k k' := ⟨z, h⟩
+theorem kext_of_op {k1 k2 : Knot M} {z : M (RawPredAt M k1.level)}
+    (h : k2.val = ⟨k1.level, k1.resource ⬝ z⟩) : kext k1 k2 := ⟨z, h⟩
 
 /-- Extension is inclusion at a fixed level. Validates the
   paper's presentation of `kext`. -/
-theorem kext_iff (k k' : Knot M) :
-    kext k k' ↔ ∃ h : k.level = k'.level,
-      (h ▸ k.resource : M (RawPredAt M k'.level)) ≼ k'.resource := by
-  obtain ⟨⟨n, φ⟩, hv⟩ := k
-  obtain ⟨⟨n', φ'⟩, hv'⟩ := k'
+theorem kext_iff (k1 k2 : Knot M) :
+    kext k1 k2 ↔ ∃ h : k1.level = k2.level,
+      (h ▸ k1.resource : M (RawPredAt M k2.level)) ≼ k2.resource := by
+  obtain ⟨⟨n, φ⟩, hv⟩ := k1
+  obtain ⟨⟨n', φ'⟩, hv'⟩ := k2
   constructor
   · rintro ⟨z, hz⟩
     dsimp only [Knot.level, Knot.resource] at hz z
@@ -270,9 +270,9 @@ theorem kext_iff (k k' : Knot M) :
     dsimp only [Knot.level, Knot.resource] at hz
     exact ⟨z, by dsimp only [Knot.level, Knot.resource]; rw [hz]⟩
 
-theorem kext_level {k k' : Knot M}
-    (h : kext k k') :
-    k'.level = k.level := by
+theorem kext_level {k1 k2 : Knot M}
+    (h : kext k1 k2) :
+    k2.level = k1.level := by
   obtain ⟨z, hz⟩ := h
   have hfst := congrArg (fun w : RawKnot M => w.fst) hz
   exact hfst
@@ -291,10 +291,10 @@ theorem kext_trans {k1 k2 k3 : Knot M}
   obtain ⟨z, hz⟩ := RA.incl_trans (⟨z1, rfl⟩ : x1 ≼ x1 ⬝ z1) (⟨z2, rfl⟩ : x1 ⬝ z1 ≼ _)
   exact ⟨z, by rw [hz2]; exact congrArg (fun y => (⟨n, y⟩ : RawKnot M)) hz⟩
 
-theorem kext_age_commut {k1 k2 k2' : Knot M}
+theorem kext_age_commut {k1 k2 k3 : Knot M}
     (hx : kext k1 k2)
-    (ha : age k2 k2') :
-    ∃ k1', age k1 k1' ∧ kext k1' k2' := by
+    (ha : age k2 k3) :
+    ∃ k4, age k1 k4 ∧ kext k4 k3 := by
   obtain ⟨z, hz⟩ := hx
   obtain ⟨⟨n, x1⟩, hv1⟩ := k1
   obtain ⟨kv2, hv2⟩ := k2
@@ -309,8 +309,8 @@ theorem kext_age_commut {k1 k2 k2' : Knot M}
     dsimp only
     rw [RAFunctor.map_op]
 
-theorem kext_laterR_commut {k1 k2 k2' : Knot M} (hx : kext k1 k2) (hl : laterR k2 k2') :
-    ∃ k1', laterR k1 k1' ∧ kext k1' k2' := by
+theorem kext_laterR_commut {k1 k2 k3 : Knot M} (hx : kext k1 k2) (hl : laterR k2 k3) :
+    ∃ k4, laterR k1 k4 ∧ kext k4 k3 := by
   induction hl with
   | single ha =>
     obtain ⟨w, haw, hxw⟩ := kext_age_commut hx ha
@@ -320,9 +320,9 @@ theorem kext_laterR_commut {k1 k2 k2' : Knot M} (hx : kext k1 k2) (hl : laterR k
     obtain ⟨w', haw', hxw'⟩ := kext_age_commut hxw ha
     exact ⟨w', hlw.tail haw', hxw'⟩
 
-theorem kext_necR_commut {k1 k2 k2' : Knot M}
-    (hx : kext k1 k2) (hn : necR k2 k2') :
-    ∃ k1', necR k1 k1' ∧ kext k1' k2' := by
+theorem kext_necR_commut {k1 k2 k3 : Knot M}
+    (hx : kext k1 k2) (hn : necR k2 k3) :
+    ∃ k4, necR k1 k4 ∧ kext k4 k3 := by
   induction hn with
   | refl => exact ⟨k1, .refl, hx⟩
   | tail _ ha ih =>
@@ -336,19 +336,19 @@ theorem kext_necR_commut {k1 k2 k2' : Knot M}
 def necR_ext (k1 k2 : Knot M) : Prop :=
   ∃ k3, necR k1 k3 ∧ kext k3 k2
 
-theorem necR_ext_of_necR {k k' : Knot M}
-    (h : necR k k') :
-    necR_ext k k' :=
-  ⟨k', h, kext_refl k'⟩
+theorem necR_ext_of_necR {k1 k2 : Knot M}
+    (h : necR k1 k2) :
+    necR_ext k1 k2 :=
+  ⟨k2, h, kext_refl k2⟩
 
-theorem necR_ext_of_kext {k k' : Knot M}
-    (h : kext k k') :
-    necR_ext k k' :=
-  ⟨k, .refl, h⟩
+theorem necR_ext_of_kext {k1 k2 : Knot M}
+    (h : kext k1 k2) :
+    necR_ext k1 k2 :=
+  ⟨k1, .refl, h⟩
 
-theorem necR_ext_of_age {k k' : Knot M}
-    (h : age k k') :
-    necR_ext k k' :=
+theorem necR_ext_of_age {k1 k2 : Knot M}
+    (h : age k1 k2) :
+    necR_ext k1 k2 :=
   necR_ext_of_necR (.single h)
 
 theorem necR_ext_refl (k : Knot M) : necR_ext k k :=
@@ -361,7 +361,7 @@ theorem necR_ext_trans {k1 k2 k3 : Knot M} (h1 : necR_ext k1 k2) (h2 : necR_ext 
   obtain ⟨w, hnw, hxw⟩ := kext_necR_commut hx1 hn2
   exact ⟨w, hn1.trans hnw, kext_trans hxw hx2⟩
 
-theorem necR_ext_level {k k' : Knot M} (h : necR_ext k k') : k'.level ≤ k.level := by
+theorem necR_ext_level {k1 k2 : Knot M} (h : necR_ext k1 k2) : k2.level ≤ k1.level := by
   obtain ⟨m, hn, hx⟩ := h
   have := necR_level hn
   have := kext_level hx
@@ -371,7 +371,7 @@ theorem necR_ext_level {k k' : Knot M} (h : necR_ext k k') : k'.level ≤ k.leve
 
 /-- Iris' uPred_mono -/
 def hereditary (p : Knot M → Prop) : Prop :=
-  ∀ k k', p k → necR_ext k k' → p k'
+  ∀ k1 k2, p k1 → necR_ext k1 k2 → p k2
 
 def Generic.HPred (M : Type → Type) [∀ P, URA (M P)] [RAFunctor M] :=
   {p : Knot M → Prop // hereditary p}
@@ -382,26 +382,26 @@ theorem HPred.ext {P Q : HPred M} (h : ∀ k, P k ↔ Q k) : P = Q :=
   Subtype.ext (funext fun k => propext (h k))
 
 theorem hereditary_of_age_kext {p : Knot M → Prop}
-    (ha : ∀ k k', age k k' → p k → p k')
-    (hx : ∀ k k', kext k k' → p k → p k') :
+    (ha : ∀ k1 k2, age k1 k2 → p k1 → p k2)
+    (hx : ∀ k1 k2, kext k1 k2 → p k1 → p k2) :
     hereditary p := by
-  rintro k k' hp ⟨m, hn, hext⟩
-  refine hx m k' hext ?_
+  rintro k1 k2 hp ⟨m, hn, hext⟩
+  refine hx m k2 hext ?_
   clear hext
   induction hn with
   | refl => exact hp
   | tail _ step ih => exact ha _ _ step ih
 
-theorem hpred_mono (P : HPred M) {k k'} : necR_ext k k' → P k → P k' :=
-  fun h hk => P.2 k k' hk h
+theorem hpred_mono (P : HPred M) {k1 k2} : necR_ext k1 k2 → P k1 → P k2 :=
+  fun h hk => P.2 k1 k2 hk h
 
-theorem hpred_age (P : HPred M) {k k'} : age k k' → P k → P k' :=
+theorem hpred_age (P : HPred M) {k1 k2} : age k1 k2 → P k1 → P k2 :=
   fun h => hpred_mono P (necR_ext_of_age h)
 
-theorem hpred_kext (P : HPred M) {k k'} : kext k k' → P k → P k' :=
+theorem hpred_kext (P : HPred M) {k1 k2} : kext k1 k2 → P k1 → P k2 :=
   fun h => hpred_mono P (necR_ext_of_kext h)
 
-theorem hpred_necR (P : HPred M) {k k'} : necR k k' → P k → P k' :=
+theorem hpred_necR (P : HPred M) {k1 k2} : necR k1 k2 → P k1 → P k2 :=
   fun h => hpred_mono P (necR_ext_of_necR h)
 
 /-! ### Entailment -/
@@ -415,13 +415,11 @@ infix:25 " ⊣⊢ " => bientails
 @[refl]
 theorem entails_refl {P : HPred M} : P ⊢ P := fun _ h => h
 
-theorem entails_trans {P Q R : HPred M} : P ⊢ Q → Q ⊢ R → P ⊢ R :=
+theorem entails.trans {P Q R : HPred M} : P ⊢ Q → Q ⊢ R → P ⊢ R :=
   fun hPQ hQR k hP => hQR k (hPQ k hP)
 
 instance : Trans (α := HPred M) entails entails entails where
-  trans := entails_trans
-
-theorem entails.trans {P Q R : HPred M} : P ⊢ Q → Q ⊢ R → P ⊢ R := entails_trans
+  trans := entails.trans
 
 theorem entails_of_eq {P Q : HPred M} (h : P = Q) : P ⊢ Q := h ▸ entails_refl
 
@@ -445,13 +443,13 @@ def Modality (M : Type → Type) [∀ P, URA (M P)] [RAFunctor M] :=
 /-- Box modal operator.
   `P` holds at all worlds reachable from `k` via `mo`. -/
 def box (mo : Modality M) (P : HPred M) : HPred M :=
-  ⟨fun k => ∀ k', mo.1 k k' → P k',
+  ⟨fun k1 => ∀ k2, mo.1 k1 k2 → P k2,
     hereditary_of_age_kext
-      (fun k k' hage hbox k1 h1 =>
-        have ⟨w, hmw, haw⟩ := mo.2.1 k k' hage k1 h1
+      (fun k1 k2 hage hbox k3 h1 =>
+        have ⟨w, hmw, haw⟩ := mo.2.1 k1 k2 hage k3 h1
         hpred_age P haw (hbox w hmw))
-      (fun k k' hext hbox k1 h1 =>
-        have ⟨w, hmw, hxw⟩ := mo.2.2.2 k k' hext k1 h1
+      (fun k1 k2 hext hbox k3 h1 =>
+        have ⟨w, hmw, hxw⟩ := mo.2.2.2 k1 k2 hext k3 h1
         hpred_kext P hxw (hbox w hmw))⟩
 
 theorem box_positive {mo : Modality M} {P Q : HPred M}
@@ -506,8 +504,8 @@ infixl:30 " ∨ₕ " => HPred.or
 
 /-- Kripke implication, quantifying over all future worlds -/
 def HPred.impl (P Q : HPred M) : HPred M :=
-  ⟨fun k => ∀ k', necR_ext k k' → P k' → Q k',
-    fun _ _ h hfut k'' hfut' hP => h k'' (necR_ext_trans hfut hfut') hP⟩
+  ⟨fun k1 => ∀ k2, necR_ext k1 k2 → P k2 → Q k2,
+    fun _ _ h hfut k3 hfut2 hP => h k3 (necR_ext_trans hfut hfut2) hP⟩
 
 infixr:25 " →ₕ " => HPred.impl
 
@@ -562,19 +560,19 @@ theorem and_elim_l {P Q : HPred M} : P ∧ₕ Q ⊢ P := fun _ hk => hk.1
 
 theorem and_elim_r {P Q : HPred M} : P ∧ₕ Q ⊢ Q := fun _ hk => hk.2
 
-theorem and_mono {P P' Q Q' : HPred M}
-    (h1 : P ⊢ Q)
-    (h2 : P' ⊢ Q') :
-    P ∧ₕ P' ⊢ Q ∧ₕ Q' :=
+theorem and_mono {P1 P2 Q1 Q2 : HPred M}
+    (h1 : P1 ⊢ Q1)
+    (h2 : P2 ⊢ Q2) :
+    P1 ∧ₕ P2 ⊢ Q1 ∧ₕ Q2 :=
   fun k hk => ⟨h1 k hk.1, h2 k hk.2⟩
 
-theorem and_mono_l {P P' Q : HPred M} (h : P ⊢ Q) :
-    P ∧ₕ P' ⊢ Q ∧ₕ P' :=
+theorem and_mono_l {P1 P2 Q1 : HPred M} (h : P1 ⊢ Q1) :
+    P1 ∧ₕ P2 ⊢ Q1 ∧ₕ P2 :=
   fun k hk => ⟨h k hk.1, hk.2⟩
 
-theorem and_mono_r {P P' Q' : HPred M}
-    (h : P' ⊢ Q') :
-    P ∧ₕ P' ⊢ P ∧ₕ Q' :=
+theorem and_mono_r {P1 P2 Q2 : HPred M}
+    (h : P2 ⊢ Q2) :
+    P1 ∧ₕ P2 ⊢ P1 ∧ₕ Q2 :=
   fun k hk => ⟨hk.1, h k hk.2⟩
 
 /-! #### Disjunction -/
@@ -593,20 +591,20 @@ theorem or_elim {P Q R : HPred M}
     P ∨ₕ Q ⊢ R :=
   fun k hk => hk.elim (h1 k) (h2 k)
 
-theorem or_mono {P P' Q Q' : HPred M}
-    (h1 : P ⊢ Q)
-    (h2 : P' ⊢ Q') :
-    P ∨ₕ P' ⊢ Q ∨ₕ Q' :=
+theorem or_mono {P1 P2 Q1 Q2 : HPred M}
+    (h1 : P1 ⊢ Q1)
+    (h2 : P2 ⊢ Q2) :
+    P1 ∨ₕ P2 ⊢ Q1 ∨ₕ Q2 :=
   fun k hk => hk.imp (h1 k) (h2 k)
 
-theorem or_mono_l {P P' Q : HPred M}
-    (h : P ⊢ Q) :
-    P ∨ₕ P' ⊢ Q ∨ₕ P' :=
+theorem or_mono_l {P1 P2 Q1 : HPred M}
+    (h : P1 ⊢ Q1) :
+    P1 ∨ₕ P2 ⊢ Q1 ∨ₕ P2 :=
   fun k hk => hk.imp_left (h k)
 
-theorem or_mono_r {P P' Q' : HPred M}
-    (h : P' ⊢ Q') :
-    P ∨ₕ P' ⊢ P ∨ₕ Q' :=
+theorem or_mono_r {P1 P2 Q2 : HPred M}
+    (h : P2 ⊢ Q2) :
+    P1 ∨ₕ P2 ⊢ P1 ∨ₕ Q2 :=
   fun k hk => hk.imp_right (h k)
 
 /-! #### Implication -/
@@ -620,20 +618,20 @@ theorem impl_elim_l {P Q : HPred M} :
     ((P →ₕ Q) ∧ₕ P) ⊢ Q :=
   fun k hk => hk.1 k (necR_ext_refl k) hk.2
 
-theorem impl_mono {P P' Q Q' : HPred M}
-    (h1 : Q ⊢ P)
-    (h2 : P' ⊢ Q') :
-    (P →ₕ P') ⊢ (Q →ₕ Q') :=
+theorem impl_mono {P1 P2 Q1 Q2 : HPred M}
+    (h1 : Q1 ⊢ P1)
+    (h2 : P2 ⊢ Q2) :
+    (P1 →ₕ P2) ⊢ (Q1 →ₕ Q2) :=
   fun _ hk k' h_nec hk' => h2 k' (hk k' h_nec (h1 k' hk'))
 
-theorem impl_mono_l {P P' Q : HPred M}
-    (h : Q ⊢ P) :
-    (P →ₕ P') ⊢ (Q →ₕ P') :=
+theorem impl_mono_l {P1 P2 Q1 : HPred M}
+    (h : Q1 ⊢ P1) :
+    (P1 →ₕ P2) ⊢ (Q1 →ₕ P2) :=
   impl_mono h entails_refl
 
-theorem impl_mono_r {P P' Q' : HPred M}
-    (h : P' ⊢ Q') :
-    (P →ₕ P') ⊢ (P →ₕ Q') :=
+theorem impl_mono_r {P1 P2 Q2 : HPred M}
+    (h : P2 ⊢ Q2) :
+    (P1 →ₕ P2) ⊢ (P1 →ₕ Q2) :=
   impl_mono entails_refl h
 
 /-! #### Quantifiers -/
@@ -796,9 +794,9 @@ theorem diamond_or {P Q : HPred M} : ◇ (P ∨ₕ Q) = (◇ P ∨ₕ ◇ Q) := 
     · exact Or.inr (Or.inr h)
 
 /-- Above the bottom world there is always a strictly later world. -/
-theorem exists_laterR_of_ne_zero {k : Knot M} (h : k.level ≠ 0) :
-    ∃ k', laterR k k' := by
-  obtain ⟨⟨n, φ⟩, hv⟩ := k
+theorem exists_laterR_of_ne_zero {k1 : Knot M} (h : k1.level ≠ 0) :
+    ∃ k2, laterR k1 k2 := by
+  obtain ⟨⟨n, φ⟩, hv⟩ := k1
   cases n with
   | zero => exact absurd rfl h
   | succ m => exact ⟨_, Plus.single (age_succ φ hv)⟩
@@ -841,7 +839,7 @@ instance timeless_prop {φ : Prop} : Timeless (prop φ : HPred M) := ⟨by
 theorem later_timeless_of {P Q : HPred M} [Timeless Q]
     (h : P ⊢ Q) :
     ▷ P ⊢ ◇ Q :=
-  entails_trans (HPred.later_mono h) (later_timeless Q)
+  entails.trans (HPred.later_mono h) (later_timeless Q)
 
 instance timeless_and {P1 P2 : HPred M} [Timeless P1] [Timeless P2] :
     Timeless (P1 ∧ₕ P2) :=

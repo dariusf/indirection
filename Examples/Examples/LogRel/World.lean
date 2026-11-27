@@ -348,7 +348,7 @@ theorem heap_sat_alloc {R : CTm × CTm → HPred M} {h1 h2 : Heap} {l1 l2 : Loc}
         (cellsOf R T h1 h2 ∗ ▷ (R (v1, v2)))) := by
     grw [show ((tieAuth (M := M) T ∗ cellsOf R T h1 h2) ∗ ▷ (R (v1, v2))) =
       (tieAuth (M := M) T ∗ (cellsOf R T h1 h2 ∗ ▷ (R (v1, v2)))) from by sep_ac]
-    exact entails_trans (sepConj_mono (tieAuth_alloc (l2 := l2) hnone) entails_refl)
+    exact entails.trans (sepConj_mono (tieAuth_alloc (l2 := l2) hnone) entails_refl)
       bupd_frame_r
   refine bupd_mono (fun k' hk' => ?_) k (hstep k hk)
   have hperm : ((tieAuth (M := M) (T.insert l1 (Ag.mk l2)) ∗ tied l1 l2) ∗

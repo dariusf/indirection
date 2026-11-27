@@ -39,7 +39,7 @@ theorem mapAuth_valid {γ : Loc} {σ : RAMap Loc A} :
 theorem mapAuth_frag_valid {γ l : Loc} {σ : RAMap Loc A} {a : A} :
     (mapAuth (M := M) γ σ ∗ mapFrag γ l a) ⊢
       ⌜RA.valid (Auth.auth σ ⬝ Auth.frag (RAMap.single l a))⌝ :=
-  entails_trans (entails_of_eq own_op.symm) own_valid
+  entails.trans (entails_of_eq own_op.symm) own_valid
 
 theorem mapFrag_op_valid {γ l : Loc} {a1 a2 : A} :
     (mapFrag (M := M) γ l a1 ∗ mapFrag γ l a2) ⊢ ⌜RA.valid (a1 ⬝ a2)⌝ := by

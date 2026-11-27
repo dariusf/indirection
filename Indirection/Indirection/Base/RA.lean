@@ -52,9 +52,9 @@ class RAFunctor (M : Type u → Type v) [∀ P, RA (M P)] where
   map_valid : ∀ {P Q : Type u} (f : P → Q) (a : M P),
     RA.valid a → RA.valid (map f a)
   /-- VST/MSL's `age1_join_eq`, making this an ageable separation algebra -/
-  map_split : ∀ {P Q : Type u} (f : P → Q) (a : M P) (x y : M Q),
-    map f a = x ⬝ y → RA.valid (x ⬝ y) →
-    ∃ x' y', a = x' ⬝ y' ∧ map f x' = x ∧ map f y' = y
+  map_split : ∀ {P Q : Type u} (f : P → Q) (a : M P) (b1 b2 : M Q),
+    map f a = b1 ⬝ b2 → RA.valid (b1 ⬝ b2) →
+    ∃ a1 a2, a = a1 ⬝ a2 ∧ map f a1 = b1 ∧ map f a2 = b2
 
 namespace RA
 
@@ -68,9 +68,9 @@ infix:50 " ≼ " => incl
 -- Inclusion is not reflexive in general, only for URAs
 
 theorem incl_trans {α : Type u} [RA α] {a b c : α} (h1 : a ≼ b) (h2 : b ≼ c) : a ≼ c := by
-  obtain ⟨c₁, rfl⟩ := h1
-  obtain ⟨c₂, rfl⟩ := h2
-  exact ⟨c₁ ⬝ c₂, op_assoc a c₁ c₂⟩
+  obtain ⟨c1, rfl⟩ := h1
+  obtain ⟨c2, rfl⟩ := h2
+  exact ⟨c1 ⬝ c2, op_assoc a c1 c2⟩
 
 theorem valid_of_incl {α : Type u} [RA α] {a b : α} (hi : a ≼ b) (hv : valid b) : valid a := by
   obtain ⟨c, rfl⟩ := hi
