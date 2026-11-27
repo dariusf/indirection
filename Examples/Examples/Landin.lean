@@ -21,24 +21,24 @@ section
 
 variable {M : Type → Type} [∀ P, RA (M P)] [StdRA M]
 
-def knotBody (l : Loc) : Expr :=
-  ifz #0 then 1 else
-    (#0 +ₑ (-1 : ℤ) ;; !l ;; #0 @ₑ #1 ;; #3 *ₑ #0)
+abbrev knotBody (l : Loc) : Expr :=
+  ifz #"n" then 1 else
+    (letₑ "m" := #"n" +ₑ (-1 : ℤ) in letₑ "g" := !l in letₑ "k" := #"g" @ₑ #"m" in #"n" *ₑ #"k")
 
 theorem knot_call_spec (l : Loc) : ∀ m : ℕ,
-    (emp : HPred M) ⊢ {{l ↦ᵥ λₑ (knotBody l)}}
-    (↑(λₑ (knotBody l)) @ₑ ↑(m : ℤ))
-    {{v. ⌜v = .int (m.factorial : ℕ)⌝ ∗ l ↦ᵥ λₑ (knotBody l)}} := by
+    (emp : HPred M) ⊢ {{l ↦ᵥ (λᵥ "n", knotBody l)}}
+    (↑(λᵥ "n", knotBody l) @ₑ ↑(m : ℤ))
+    {{v. ⌜v = .int (m.factorial : ℕ)⌝ ∗ l ↦ᵥ (λᵥ "n", knotBody l)}} := by
   intro m
   induction m with
   | zero =>
-    apply hoare_beta; norm_subst
+    apply hoare_rec; norm_subst
     apply hoare_ifz_zero
     hoare_frame hoare_val; intro w; apply sepConj_pure_elim_l; intro rfl
     xsimpl
     simp
   | succ k ih =>
-    apply hoare_beta; norm_subst
+    apply hoare_rec; norm_subst
     apply hoare_ifz_nz (by omega)
     hoare_pure; rw [show k.succ + (-1 : ℤ) = k from by omega]; hoare_pure; norm_subst
     apply hoare_bind (h1 := hoare_load); intro w; norm_subst
@@ -55,14 +55,14 @@ theorem knot_call_spec (l : Loc) : ∀ m : ℕ,
 
 -- Allocate location, overwrite it with closure (which captures the location), then call what is at the location
 def knotProg (n : ℕ) : Expr :=
-  refₑ ↑(λₑ 0) ;;
-  #0 ← ↑(λₑ (ifz #0 then 1 else
-    #0 +ₑ (-1 : ℤ);;
-    !(#2);; -- the location; there's a bind and a closure arg in the way
-    #0 @ₑ #1;;
-    #3 *ₑ #0));; -- 3 is the closure argument
-  !(#1);;
-  #0 @ₑ ↑(n : ℤ)
+  letₑ "r" := refₑ ↑(λᵥ "x", 0) in
+  #"r" ← (λₑ "n", ifz #"n" then 1 else
+    letₑ "m" := #"n" +ₑ (-1 : ℤ) in
+    letₑ "g" := !(#"r") in
+    letₑ "k" := #"g" @ₑ #"m" in
+    #"n" *ₑ #"k") ;;
+  letₑ "g" := !(#"r") in
+  #"g" @ₑ ↑(n : ℤ)
 
 theorem knot_spec (n : ℕ) :
     (emp : HPred M) ⊢ {{ emp }} (knotProg n) {{ v. prop (v = .int (n.factorial : ℕ)) }} := by
@@ -72,6 +72,7 @@ theorem knot_spec (n : ℕ) :
   norm_subst; intro w
   apply hoare_ex; intro l
   apply hoare_pure_sep_l; intro rfl
+  hoare_pure
   apply hoare_bind (h1 := hoare_store); intro w; norm_subst
   apply hoare_pure_sep_l; intro rfl
   apply hoare_bind (h1 := hoare_load); intro w; norm_subst

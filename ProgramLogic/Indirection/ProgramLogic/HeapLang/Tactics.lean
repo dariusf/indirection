@@ -1,20 +1,10 @@
 import Indirection.ProgramLogic.HeapLang.Notation
 import Indirection.ProgramLogic.HeapLang.PureStep
 import Sep.FrameInference
-import Autosubst2.Asimpl
 
 namespace Indirection
 
 open scoped Classical
-
-@[simp] theorem int_negSucc_zero : Int.negSucc 0 = (-1 : ℤ) := rfl
-
-@[simp] theorem ren_loc (ξ : Nat → Nat) (l : Loc) :
-    Lang.Val.U.ren ξ (.loc l) = .loc l := rfl
-@[simp] theorem ren_int (ξ : Nat → Nat) (n : ℤ) :
-    Lang.Val.U.ren ξ (.int n) = .int n := rfl
-@[simp] theorem ren_unit (ξ : Nat → Nat) :
-    Lang.Val.U.ren ξ .unit = .unit := rfl
 
 /-! # norm_subst -/
 
@@ -23,14 +13,9 @@ syntax "norm_subst" : tactic
 macro_rules
   | `(tactic| norm_subst) =>
     `(tactic|
-      (try simp only [Indirection.recUnfold]);
-      (repeat (first
-        | (conv in (Expr.subst0 _ _) => reduce)
-        | (conv in (Lang.Expr.U.subst _ _) => reduce)));
-      (try simp only [Int.ofNat_one, Int.ofNat_zero, Int.ofNat_eq_natCast, Nat.cast_ofNat,
-        Indirection.int_negSucc_zero, Indirection.ren_loc,
-        Indirection.ren_int, Indirection.ren_unit,
-        Indirection.Lang.Val.U.subst_shift_red, Indirection.Lang.Expr.U.subst_shift_red,
+      (try simp only [Indirection.recUnfold, Indirection.Expr.subst', Indirection.Expr.subst,
+        Indirection.Binder.named.injEq, String.reduceEq, reduceCtorEq, ↓reduceIte,
+        Nat.cast_ofNat, Nat.cast_one, Nat.cast_zero,
         Indirection.LangNotation.ofNat_expr, Indirection.LangNotation.zero_expr,
         Indirection.LangNotation.one_expr, Indirection.LangNotation.ofNat_val,
         Indirection.LangNotation.zero_val, Indirection.LangNotation.one_val]))
@@ -107,13 +92,13 @@ private def program (g : MVarId) : MetaM Lean.Expr := do
   return rhs.getAppArgs[m - 3]!
 
 private def isVal (e : Lean.Expr) : MetaM Bool := do
-  return (← whnfR e).isAppOf ``Indirection.Lang.Expr.U.val
+  return (← whnfR e).isAppOf ``Indirection.Lang.Expr.val
 
 private partial def focus (e : Lean.Expr) : MetaM (List (Name × Nat) × String) := do
   let e ← whnfR e
   let some c := e.getAppFn.constName?
     | throwError "hoare_step: the program is not a constructor application{indentExpr e}"
-  unless c.getPrefix == ``Indirection.Lang.Expr.U do
+  unless c.getPrefix == ``Indirection.Lang.Expr do
     throwError "hoare_step: the program is not a constructor application{indentExpr e}"
   let a := e.getAppArgs
   let head := c.getString!
@@ -141,9 +126,9 @@ private partial def focus (e : Lean.Expr) : MetaM (List (Name × Nat) × String)
   | "snd" => unary "sndK"
   | "inj1" => unary "inj1K"
   | "inj2" => unary "inj2K"
-  | "letin" => if !(← isVal a[0]!) then under "letK" 1 a[0]! else return ([], head)
+  | "letin" => if !(← isVal a[1]!) then under "letK" 2 a[1]! else return ([], head)
   | "ifz" => if !(← isVal a[0]!) then under "ifzK" 2 a[0]! else return ([], head)
-  | "case" => if !(← isVal a[0]!) then under "caseK" 2 a[0]! else return ([], head)
+  | "case" => if !(← isVal a[0]!) then under "caseK" 4 a[0]! else return ([], head)
   | "cas" =>
     if !(← isVal a[0]!) then under "casL" 2 a[0]!
     else if !(← isVal a[1]!) then under "casM" 2 a[1]!

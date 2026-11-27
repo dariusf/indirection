@@ -26,20 +26,24 @@ instance instRedexEq (m n : ℤ) :
   step σ := Step.head (Head.eq m n σ)
   det σ e2 σ' fs h := by cases Step.val_head h; exact ⟨rfl, rfl, rfl⟩
 
-instance instLetv (v : Val) (e : Expr) :
-    PureCtx (Expr := Expr) (.letin (.val v) e) (Expr.subst0 e (.val v)) where
-  step σ := Step.head (Head.letv v e σ)
+instance instLetv (x : Binder) (v : Val) (e : Expr) :
+    PureCtx (Expr := Expr) (.letin x (.val v) e) (Expr.subst' x v e) where
+  step σ := Step.head (Head.letv x v e σ)
   det σ e2 σ' fs h := by cases Step.val_head h; exact ⟨rfl, rfl, rfl⟩
 
-instance instBeta (body : Expr) (v : Val) :
-    PureCtx (Expr := Expr) (.app (.val (.clos body)) (.val v)) (Expr.subst0 body (.val v)) where
-  step σ := Step.head (Head.beta body v σ)
+instance instRecf (f x : Binder) (e : Expr) :
+    PureCtx (Expr := Expr) (.recf f x e) (.val (.recv f x e)) where
+  step σ := Step.head (Head.recf f x e σ)
   det σ e2 σ' fs h := by cases Step.val_head h; exact ⟨rfl, rfl, rfl⟩
 
-theorem recβ_redex (body : Expr) (v : Val) :
-    PureCtx (Expr := Expr) (.app (.val (.recc body)) (.val v)) (recUnfold body v) where
-  step σ := Step.head (Head.recβ body v σ)
+theorem beta_redex (f x : Binder) (body : Expr) (v : Val) :
+    PureCtx (Expr := Expr) (.app (.val (.recv f x body)) (.val v)) (recUnfold f x body v) where
+  step σ := Step.head (Head.beta f x body v σ)
   det σ e2 σ' fs h := by cases Step.val_head h; exact ⟨rfl, rfl, rfl⟩
+
+instance instBeta (x : Binder) (body : Expr) (v : Val) :
+    PureCtx (Expr := Expr) (.app (.val (.recv .anon x body)) (.val v)) (Expr.subst' x v body) :=
+  beta_redex .anon x body v
 
 instance instIfzZero (e1 e2 : Expr) :
     PureCtx (Expr := Expr) (.ifz (.val (.int 0)) e1 e2) e1 where
@@ -80,14 +84,14 @@ instance instInj2 (v : Val) : PureCtx (Expr := Expr) (.inj2 (.val v)) (.val (.in
   step σ := Step.head (Head.inj2 v σ)
   det σ e2 σ' fs h := by cases Step.val_head h; exact ⟨rfl, rfl, rfl⟩
 
-instance instCase1 (v : Val) (e1 e2 : Expr) :
-    PureCtx (Expr := Expr) (.case (.val (.inj1 v)) e1 e2) (Expr.subst0 e1 (.val v)) where
-  step σ := Step.head (Head.case1 v e1 e2 σ)
+instance instCase1 (v : Val) (x1 x2 : Binder) (e1 e2 : Expr) :
+    PureCtx (Expr := Expr) (.case (.val (.inj1 v)) x1 e1 x2 e2) (Expr.subst' x1 v e1) where
+  step σ := Step.head (Head.case1 v x1 x2 e1 e2 σ)
   det σ e' σ' fs h := by cases Step.val_head h; exact ⟨rfl, rfl, rfl⟩
 
-instance instCase2 (v : Val) (e1 e2 : Expr) :
-    PureCtx (Expr := Expr) (.case (.val (.inj2 v)) e1 e2) (Expr.subst0 e2 (.val v)) where
-  step σ := Step.head (Head.case2 v e1 e2 σ)
+instance instCase2 (v : Val) (x1 x2 : Binder) (e1 e2 : Expr) :
+    PureCtx (Expr := Expr) (.case (.val (.inj2 v)) x1 e1 x2 e2) (Expr.subst' x2 v e2) where
+  step σ := Step.head (Head.case2 v x1 x2 e1 e2 σ)
   det σ e' σ' fs h := by cases Step.val_head h; exact ⟨rfl, rfl, rfl⟩
 
 /-! ### Congruence instances -/
@@ -96,8 +100,8 @@ instance instCtxAppL (e e' e2 : Expr) [PureCtx e e'] : PureCtx (Expr := Expr) (.
   PureCtx.frame (Frame.appL e2)
 instance instCtxAppR (v1 : Val) (e e' : Expr) [PureCtx e e'] :
     PureCtx (Expr := Expr) (.app (.val v1) e) (.app (.val v1) e') := PureCtx.frame (Frame.appR v1)
-instance instCtxLet (e e' e2 : Expr) [PureCtx e e'] :
-    PureCtx (Expr := Expr) (.letin e e2) (.letin e' e2) := PureCtx.frame (Frame.letK e2)
+instance instCtxLet (x : Binder) (e e' e2 : Expr) [PureCtx e e'] :
+    PureCtx (Expr := Expr) (.letin x e e2) (.letin x e' e2) := PureCtx.frame (Frame.letK x e2)
 instance instCtxIfz (e e' e1 e2 : Expr) [PureCtx e e'] :
     PureCtx (Expr := Expr) (.ifz e e1 e2) (.ifz e' e1 e2) := PureCtx.frame (Frame.ifzK e1 e2)
 instance instCtxAddL (e e' e2 : Expr) [PureCtx e e'] : PureCtx (Expr := Expr) (.add e e2) (.add e' e2) :=
@@ -151,7 +155,8 @@ instance instCtxInj1 (e e' : Expr) [PureCtx e e'] : PureCtx (Expr := Expr) (.inj
   PureCtx.frame Frame.inj1K
 instance instCtxInj2 (e e' : Expr) [PureCtx e e'] : PureCtx (Expr := Expr) (.inj2 e) (.inj2 e') :=
   PureCtx.frame Frame.inj2K
-instance instCtxCase (e e' e1 e2 : Expr) [PureCtx e e'] :
-    PureCtx (Expr := Expr) (.case e e1 e2) (.case e' e1 e2) := PureCtx.frame (Frame.caseK e1 e2)
+instance instCtxCase (x1 x2 : Binder) (e e' e1 e2 : Expr) [PureCtx e e'] :
+    PureCtx (Expr := Expr) (.case e x1 e1 x2 e2) (.case e' x1 e1 x2 e2) :=
+  PureCtx.frame (Frame.caseK x1 e1 x2 e2)
 
 end Indirection

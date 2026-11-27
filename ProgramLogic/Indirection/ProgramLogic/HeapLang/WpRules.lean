@@ -47,17 +47,17 @@ theorem wp_val_fupd {v : Val} {Φ : Val → HPred M} :
     (|={E}=> (Φ v)) ⊢ wp s E (.val v) Φ :=
   Wp.wp_val_fupd (M := M) (Expr := Expr) (s := s) (E := E) (v := v) (Φ := Φ)
 
-theorem wp_beta {body : Expr} {v : Val} {Φ : Val → HPred M} :
-    wp s E (Expr.subst0 body (.val v)) Φ ⊢ wp s E (.app (.val (.clos body)) (.val v)) Φ :=
+theorem wp_recf {f x : Binder} {e : Expr} {Φ : Val → HPred M} :
+    wp s E (.val (.recv f x e)) Φ ⊢ wp s E (.recf f x e) Φ :=
   wp_pure_redex
 
-theorem wp_rec {body : Expr} {v : Val} {Φ : Val → HPred M} :
-    wp s E (recUnfold body v) Φ ⊢ wp s E (.app (.val (.recc body)) (.val v)) Φ := by
-  have := recβ_redex body v
+theorem wp_rec {f x : Binder} {body : Expr} {v : Val} {Φ : Val → HPred M} :
+    wp s E (recUnfold f x body v) Φ ⊢ wp s E (.app (.val (.recv f x body)) (.val v)) Φ := by
+  have := beta_redex f x body v
   exact wp_pure_redex
 
-theorem wp_let {v : Val} {e2 : Expr} {Φ : Val → HPred M} :
-    wp s E (Expr.subst0 e2 (.val v)) Φ ⊢ wp s E (.letin (.val v) e2) Φ :=
+theorem wp_let {x : Binder} {v : Val} {e2 : Expr} {Φ : Val → HPred M} :
+    wp s E (Expr.subst' x v e2) Φ ⊢ wp s E (.letin x (.val v) e2) Φ :=
   wp_pure_redex
 
 theorem wp_ifz_zero {e1 e2 : Expr} {Φ : Val → HPred M} :
@@ -107,18 +107,18 @@ theorem wp_inj2 {v : Val} {Φ : Val → HPred M} :
     wp s E (.val (.inj2 v)) Φ ⊢ wp s E (.inj2 (.val v)) Φ :=
   wp_pure_redex
 
-theorem wp_case_inl {v : Val} {e1 e2 : Expr} {Φ : Val → HPred M} :
-    wp s E (Expr.subst0 e1 (.val v)) Φ ⊢ wp s E (.case (.val (.inj1 v)) e1 e2) Φ :=
+theorem wp_case_inl {v : Val} {x1 x2 : Binder} {e1 e2 : Expr} {Φ : Val → HPred M} :
+    wp s E (Expr.subst' x1 v e1) Φ ⊢ wp s E (.case (.val (.inj1 v)) x1 e1 x2 e2) Φ :=
   wp_pure_redex
 
-theorem wp_case_inr {v : Val} {e1 e2 : Expr} {Φ : Val → HPred M} :
-    wp s E (Expr.subst0 e2 (.val v)) Φ ⊢ wp s E (.case (.val (.inj2 v)) e1 e2) Φ :=
+theorem wp_case_inr {v : Val} {x1 x2 : Binder} {e1 e2 : Expr} {Φ : Val → HPred M} :
+    wp s E (Expr.subst' x2 v e2) Φ ⊢ wp s E (.case (.val (.inj2 v)) x1 e1 x2 e2) Φ :=
   wp_pure_redex
 
-theorem wp_bind {e e2 : Expr} {Φ : Val → HPred M} :
-    wp s E e (fun v => wp s E (Expr.subst0 e2 (.val v)) Φ) ⊢ wp s E (.letin e e2) Φ := by
+theorem wp_bind {x : Binder} {e e2 : Expr} {Φ : Val → HPred M} :
+    wp s E e (fun v => wp s E (Expr.subst' x v e2) Φ) ⊢ wp s E (.letin x e e2) Φ := by
   have h := wp_bind_ctx (Expr := Expr) (M := M) (s := s) (E := E) (e := e)
-    (F := Frame.letK e2) (Φ := Φ)
+    (F := Frame.letK x e2) (Φ := Φ)
   exact entails_trans (wp_mono (fun _ => wp_let)) h
 
 theorem wp_lift_atomic {e : Expr} {A : HPred M} {Φ : Val → HPred M}
@@ -247,7 +247,7 @@ theorem wp_cas {l : Loc} {v v1 v2 : Val} :
       refine entails_trans ?_ (HPred.ex_intro (.int 0))
       apply sepConj_pure_intro_l ⟨rfl, rfl⟩
       apply sepConj_mono entails_refl
-      exact sepConj_pure_intro_l (show (Lang.Val.U.int 0 : Val) = .int (casRes v1 v1) by simp)
+      exact sepConj_pure_intro_l (show (Lang.Val.int 0 : Val) = .int (casRes v1 v1) by simp)
         (by rw [casNew_succ])
     | cas_fail _ v0 _ _ _ hσ2 hne =>
       obtain rfl : v0 = v := by have hh := hσ2.symm.trans hσl; simpa using hh
@@ -256,7 +256,7 @@ theorem wp_cas {l : Loc} {v v1 v2 : Val} :
       apply sepConj_pure_intro_l ⟨rfl, rfl⟩
       apply sepConj_mono entails_refl
       exact sepConj_pure_intro_l
-        (show (Lang.Val.U.int 1 : Val) = .int (casRes v1 v0) by rw [casRes_fail hne])
+        (show (Lang.Val.int 1 : Val) = .int (casRes v1 v0) by rw [casRes_fail hne])
         (entails_of_eq (by rw [casNew_fail hne]))
 
 end WP

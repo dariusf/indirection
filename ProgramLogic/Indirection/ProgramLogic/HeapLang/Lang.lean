@@ -1,4 +1,3 @@
-import Autosubst2.Deriving
 import Indirection.ProgramLogic.Logic.GHeapWorld
 import Indirection.ProgramLogic.RA.Map
 import Indirection.ProgramLogic.RA.Ex
@@ -10,79 +9,99 @@ namespace Indirection
 
 /-! # HeapLang -/
 
-namespace Lang
+inductive Binder where
+  | anon
+  | named (x : String)
+  deriving DecidableEq
 
-open Autosubst2
+instance : Coe String Binder := ⟨.named⟩
+
+namespace Lang
 
 mutual
 
-inductive Expr : Nat → Type
-  | val {k} : Val k → Expr k
-  | var {k} : Idx k → Expr k
-  | app {k} : Expr k → Expr k → Expr k
-  /-- `letin e1 e2` is `let x = e1 in e2`, binding `x` (de Bruijn 0) in `e2` -/
-  | letin {k} : Expr k → Expr (k + 1) → Expr k
-  | ifz {k} : Expr k → Expr k → Expr k → Expr k
-  | add {k} : Expr k → Expr k → Expr k
-  | mul {k} : Expr k → Expr k → Expr k
-  | le {k} : Expr k → Expr k → Expr k
-  | eq {k} : Expr k → Expr k → Expr k
-  | ref {k} : Expr k → Expr k
-  | load {k} : Expr k → Expr k
-  | store {k} : Expr k → Expr k → Expr k
+inductive Expr : Type
+  | val : Val → Expr
+  | var : String → Expr
+  | recf : Binder → Binder → Expr → Expr
+  | app : Expr → Expr → Expr
+  /-- `letin x e1 e2` is `let x = e1 in e2`, binding `x` in `e2` -/
+  | letin : Binder → Expr → Expr → Expr
+  | ifz : Expr → Expr → Expr → Expr
+  | add : Expr → Expr → Expr
+  | mul : Expr → Expr → Expr
+  | le : Expr → Expr → Expr
+  | eq : Expr → Expr → Expr
+  | ref : Expr → Expr
+  | load : Expr → Expr
+  | store : Expr → Expr → Expr
   /-- Atomic fetch-and-add. `faa l k` adds `k` to the integer at `l`, returning the old value. -/
-  | faa {k} : Expr k → Expr k → Expr k
+  | faa : Expr → Expr → Expr
   /-- Atomic compare-and-set. `cas l v1 v2` writes `v2` to `l` if `l` currently holds `v1`, returning `0` on success and `1` on failure -/
-  | cas {k} : Expr k → Expr k → Expr k → Expr k
-  | fork {k} : Expr k → Expr k
-  | pair {k} : Expr k → Expr k → Expr k
-  | fst {k} : Expr k → Expr k
-  | snd {k} : Expr k → Expr k
-  | inj1 {k} : Expr k → Expr k
-  | inj2 {k} : Expr k → Expr k
-  | case {k} : Expr k → Expr (k + 1) → Expr (k + 1) → Expr k
+  | cas : Expr → Expr → Expr → Expr
+  | fork : Expr → Expr
+  | pair : Expr → Expr → Expr
+  | fst : Expr → Expr
+  | snd : Expr → Expr
+  | inj1 : Expr → Expr
+  | inj2 : Expr → Expr
+  | case : Expr → Binder → Expr → Binder → Expr → Expr
 
-inductive Val : Nat → Type
-  | int {k} : ℤ → Val k
-  | unit {k} : Val k
-  | loc {k} : Loc → Val k
-  /-- Non-recursive closure, one binder -/
-  | clos {k} : Expr (k + 1) → Val k
-  /-- Recursive closure, two binders. Argument is
-  de Bruijn `0` and the recursive function itself is `1` -/
-  | recc {k} : Expr (k + 2) → Val k
-  | pairv {k} : Val k → Val k → Val k
+inductive Val : Type
+  | int : ℤ → Val
+  | unit : Val
+  | loc : Loc → Val
+  /-- Recursive closure, two binders: the function itself and its argument.
+  A non-recursive closure has an anonymous first binder -/
+  | recv : Binder → Binder → Expr → Val
+  | pairv : Val → Val → Val
   /-- Sum type constructors -/
-  | inj1 {k} : Val k → Val k
-  | inj2 {k} : Val k → Val k
+  | inj1 : Val → Val
+  | inj2 : Val → Val
 end
-
-derive_autosubst% (unscoped) Expr Val
 
 end Lang
 
-deriving instance DecidableEq for Lang.Expr.U
-deriving instance DecidableEq for Lang.Val.U
+deriving instance DecidableEq for Lang.Expr
+deriving instance DecidableEq for Lang.Val
 
-/-- Runtime values (unscoped, autosubst-generated). -/
-abbrev Val := Lang.Val.U
-/-- Expressions (unscoped de Bruijn, autosubst-generated). -/
-abbrev Expr := Lang.Expr.U
+/-- Runtime values. -/
+abbrev Val := Lang.Val
+/-- Expressions. -/
+abbrev Expr := Lang.Expr
 
-/-- Substitute `u` for de Bruijn index 0 in `e`, decrementing higher indices. -/
-abbrev Expr.subst0 : Expr → Expr → Expr := Lang.Expr.U.subst0
+def Expr.subst (x : String) (v : Val) : Expr → Expr
+  | .val w => .val w
+  | .var y => if x = y then .val v else .var y
+  | .recf f y e => .recf f y (if .named x = f then e else if .named x = y then e else subst x v e)
+  | .app e1 e2 => .app (subst x v e1) (subst x v e2)
+  | .letin y e1 e2 => .letin y (subst x v e1) (if .named x = y then e2 else subst x v e2)
+  | .ifz e e1 e2 => .ifz (subst x v e) (subst x v e1) (subst x v e2)
+  | .add e1 e2 => .add (subst x v e1) (subst x v e2)
+  | .mul e1 e2 => .mul (subst x v e1) (subst x v e2)
+  | .le e1 e2 => .le (subst x v e1) (subst x v e2)
+  | .eq e1 e2 => .eq (subst x v e1) (subst x v e2)
+  | .ref e => .ref (subst x v e)
+  | .load e => .load (subst x v e)
+  | .store e1 e2 => .store (subst x v e1) (subst x v e2)
+  | .faa e1 e2 => .faa (subst x v e1) (subst x v e2)
+  | .cas e1 e2 e3 => .cas (subst x v e1) (subst x v e2) (subst x v e3)
+  | .fork e => .fork (subst x v e)
+  | .pair e1 e2 => .pair (subst x v e1) (subst x v e2)
+  | .fst e => .fst (subst x v e)
+  | .snd e => .snd (subst x v e)
+  | .inj1 e => .inj1 (subst x v e)
+  | .inj2 e => .inj2 (subst x v e)
+  | .case e y1 e1 y2 e2 =>
+    .case (subst x v e) y1 (if .named x = y1 then e1 else subst x v e1)
+      y2 (if .named x = y2 then e2 else subst x v e2)
 
-/-- Closed runtime values -/
-structure CVal where
-  v : Val
-  subst_eq : ∀ σ, Lang.Val.U.subst σ v = v
-  ren_eq : ∀ ξ, Lang.Val.U.ren ξ v = v
+def Expr.subst' : Binder → Val → Expr → Expr
+  | .anon, _, e => e
+  | .named x, v, e => Expr.subst x v e
 
-instance : CoeHead CVal Val := ⟨CVal.v⟩
-
-def recUnfold (body : Expr) (v : Val) : Expr :=
-  Lang.Expr.U.subst
-    (Lang.Expr.U.cons (.val v) (Lang.Expr.U.cons (.val (.recc body)) Lang.Expr.U.ids)) body
+def recUnfold (f x : Binder) (body : Expr) (v : Val) : Expr :=
+  Expr.subst' x v (Expr.subst' f (.recv f x body) body)
 
 /-- Physical heap -/
 abbrev PHeap := RAMap Loc (Ex Val)
@@ -91,13 +110,13 @@ instance : Inhabited PHeap := ⟨∅⟩
 
 /-- Head reduction -/
 inductive Head : Expr → PHeap → Expr → PHeap → List Expr → Prop
-  | beta (body : Expr) (v : Val) (σ : PHeap) :
-      Head (.app (.val (.clos body)) (.val v)) σ (Expr.subst0 body (.val v)) σ []
+  | recf (f x : Binder) (e : Expr) (σ : PHeap) :
+      Head (.recf f x e) σ (.val (.recv f x e)) σ []
   /-- Unfolding a recursive closure: one physical step substituting *both* the argument and closure -/
-  | recβ (body : Expr) (v : Val) (σ : PHeap) :
-      Head (.app (.val (.recc body)) (.val v)) σ (recUnfold body v) σ []
-  | letv (v : Val) (e : Expr) (σ : PHeap) :
-      Head (.letin (.val v) e) σ (Expr.subst0 e (.val v)) σ []
+  | beta (f x : Binder) (body : Expr) (v : Val) (σ : PHeap) :
+      Head (.app (.val (.recv f x body)) (.val v)) σ (recUnfold f x body v) σ []
+  | letv (x : Binder) (v : Val) (e : Expr) (σ : PHeap) :
+      Head (.letin x (.val v) e) σ (Expr.subst' x v e) σ []
   | ifz_zero (e1 e2 : Expr) (σ : PHeap) :
       Head (.ifz (.val (.int 0)) e1 e2) σ e1 σ []
   | ifz_nz (n : ℤ) (e1 e2 : Expr) (σ : PHeap) (h : n ≠ 0) :
@@ -145,18 +164,18 @@ inductive Head : Expr → PHeap → Expr → PHeap → List Expr → Prop
       Head (.inj1 (.val v)) σ (.val (.inj1 v)) σ []
   | inj2 (v : Val) (σ : PHeap) :
       Head (.inj2 (.val v)) σ (.val (.inj2 v)) σ []
-  /-- Case on left injection: run first branch with payload substituted for de Bruijn `0`. -/
-  | case1 (v : Val) (e1 e2 : Expr) (σ : PHeap) :
-      Head (.case (.val (.inj1 v)) e1 e2) σ (Expr.subst0 e1 (.val v)) σ []
+  /-- Case on left injection: run first branch with payload substituted for its binder. -/
+  | case1 (v : Val) (x1 x2 : Binder) (e1 e2 : Expr) (σ : PHeap) :
+      Head (.case (.val (.inj1 v)) x1 e1 x2 e2) σ (Expr.subst' x1 v e1) σ []
   /-- Case on right -/
-  | case2 (v : Val) (e1 e2 : Expr) (σ : PHeap) :
-      Head (.case (.val (.inj2 v)) e1 e2) σ (Expr.subst0 e2 (.val v)) σ []
+  | case2 (v : Val) (x1 x2 : Binder) (e1 e2 : Expr) (σ : PHeap) :
+      Head (.case (.val (.inj2 v)) x1 e1 x2 e2) σ (Expr.subst' x2 v e2) σ []
 
 /-! Evaluation frames -/
 inductive Frame where
   | appL : Expr → Frame
   | appR : Val → Frame
-  | letK : Expr → Frame
+  | letK : Binder → Expr → Frame
   | ifzK : Expr → Expr → Frame
   | addL : Expr → Frame
   | addR : Val → Frame
@@ -182,13 +201,13 @@ inductive Frame where
   | inj1K : Frame
   | inj2K : Frame
   /-- Scrutinee of `case` -/
-  | caseK : Expr → Expr → Frame
+  | caseK : Binder → Expr → Binder → Expr → Frame
 
 /-- Plug an expression into a frame. -/
 def Frame.fill : Frame → Expr → Expr
   | .appL e2, e => .app e e2
   | .appR v1, e => .app (.val v1) e
-  | .letK e2, e => .letin e e2
+  | .letK x e2, e => .letin x e e2
   | .ifzK e1 e2, e => .ifz e e1 e2
   | .addL e2, e => .add e e2
   | .addR v1, e => .add (.val v1) e
@@ -213,7 +232,7 @@ def Frame.fill : Frame → Expr → Expr
   | .sndK, e => .snd e
   | .inj1K, e => .inj1 e
   | .inj2K, e => .inj2 e
-  | .caseK e1 e2, e => .case e e1 e2
+  | .caseK x1 e1 x2 e2, e => .case e x1 e1 x2 e2
 
 /-- Small-step reduction -/
 inductive Step : Expr → PHeap → Expr → PHeap → List Expr → Prop
@@ -232,7 +251,7 @@ theorem Frame.fill_ne_val (K : Frame) (e : Expr) (v : Val) : K.fill e ≠ .val v
   cases K <;> simp [Frame.fill]
 
 theorem Step.not_val {v : Val} {σ e' σ' fs} (h : Step (.val v) σ e' σ' fs) : False := by
-  generalize he : (Lang.Expr.U.val v) = e0 at h
+  generalize he : (Lang.Expr.val v) = e0 at h
   cases h with
   | head hh => subst he; exact Head.not_val hh
   | frame K hs => exact Frame.fill_ne_val K _ v he.symm
@@ -280,13 +299,13 @@ theorem Frame.fill_inj_nonval {F K : Frame} {e e0 : Expr}
     (he : ∀ v, e ≠ .val v) (he0 : ∀ v, e0 ≠ .val v)
     (hE : F.fill e = K.fill e0) : F = K ∧ e = e0 := by
   cases F <;> cases K <;>
-    simp only [Frame.fill, Lang.Expr.U.app.injEq, Lang.Expr.U.add.injEq,
-      Lang.Expr.U.mul.injEq, Lang.Expr.U.le.injEq, Lang.Expr.U.eq.injEq,
-      Lang.Expr.U.letin.injEq, Lang.Expr.U.ifz.injEq, Lang.Expr.U.ref.injEq,
-      Lang.Expr.U.load.injEq, Lang.Expr.U.store.injEq, Lang.Expr.U.faa.injEq,
-      Lang.Expr.U.val.injEq, Lang.Expr.U.cas.injEq, Lang.Expr.U.pair.injEq,
-      Lang.Expr.U.fst.injEq, Lang.Expr.U.snd.injEq, Lang.Expr.U.inj1.injEq,
-      Lang.Expr.U.inj2.injEq, Lang.Expr.U.case.injEq, reduceCtorEq] at hE <;>
+    simp only [Frame.fill, Lang.Expr.app.injEq, Lang.Expr.add.injEq,
+      Lang.Expr.mul.injEq, Lang.Expr.le.injEq, Lang.Expr.eq.injEq,
+      Lang.Expr.letin.injEq, Lang.Expr.ifz.injEq, Lang.Expr.ref.injEq,
+      Lang.Expr.load.injEq, Lang.Expr.store.injEq, Lang.Expr.faa.injEq,
+      Lang.Expr.val.injEq, Lang.Expr.cas.injEq, Lang.Expr.pair.injEq,
+      Lang.Expr.fst.injEq, Lang.Expr.snd.injEq, Lang.Expr.inj1.injEq,
+      Lang.Expr.inj2.injEq, Lang.Expr.case.injEq, reduceCtorEq] at hE <;>
     first
       | exact absurd hE.1 (he _)
       | exact absurd hE.1.symm (he0 _)

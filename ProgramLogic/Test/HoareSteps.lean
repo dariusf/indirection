@@ -38,7 +38,7 @@ example {l : Loc} :
 
 example {l : Loc} :
     (emp : HPred M) ⊢
-      {{l ↦ᵥ (1 : ℤ)}} (caseₑ (inlₑ (2 : ℤ)) of inl ⇒ (l ← #0) | inr ⇒ (l ← 9))
+      {{l ↦ᵥ (1 : ℤ)}} (caseₑ (inlₑ (2 : ℤ)) of inl "x" ⇒ (l ← #"x") | inr "x" ⇒ (l ← 9))
         {{_r. l ↦ᵥ (2 : ℤ)}} := by
   hoare_pures
   grw [← hoare_post fun _ => sepConj_pure_elim_l fun _ => entails_refl]
@@ -57,7 +57,7 @@ example {l : Loc} :
 
 /-! ## A specification for a program built by a `def` -/
 
-def incr (l : Loc) : Expr := (!l ;; l ← (#0 +ₑ 1))
+def incr (l : Loc) : Expr := (letₑ "n" := !l in l ← (#"n" +ₑ 1))
 
 theorem incr_spec {l : Loc} {n : ℤ} :
     (emp : HPred M) ⊢ {{l ↦ᵥ n}} (incr l) {{_r. l ↦ᵥ (n + 1 : ℤ)}} := by

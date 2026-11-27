@@ -12,10 +12,6 @@ name = "indirection"
 path = "../Indirection"
 
 [[require]]
-name = "Autosubst2"
-git = "https://github.com/dariusf/autosubst2"
-
-[[require]]
 name = "Sep"
 git = "https://github.com/dariusf/sep"
 

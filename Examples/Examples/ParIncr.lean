@@ -21,7 +21,7 @@ abbrev WInc : Type → Type := RASumF (ConstRA Config) (BaseCell Val)
 
 /-- `incr l = let x = !l in l := x + 1`. -/
 def incr (l : Loc) : Expr :=
-  !l ;; (l ← #0 +ₑ 1)
+  letₑ "n" := !l in (l ← #"n" +ₑ 1)
 
 /-! A three-state protocol:
 

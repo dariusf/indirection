@@ -5,6 +5,7 @@ open scoped SepLogic
 
 namespace Indirection
 open Generic
+open LangNotation
 
 universe u v
 
@@ -12,11 +13,11 @@ section AuthExample
 variable {M : Type → Type} [∀ P, RA (M P)] [StdRA M]
 
 def authProg : Expr :=
-  .letin (.ref (.val (.int 0)))
-    (.letin (.ref (.val (.int 0)))
-      (.letin (.fork (.store (.var 0) (.val (.int 1))))
-        (.letin (.store (.var 2) (.val (.int 7)))
-          (.load (.var 3)))))
+  letₑ "l1" := refₑ 0 in
+  letₑ "l2" := refₑ 0 in
+  forkₑ (#"l2" ← 1) ;;
+  #"l1" ← 7 ;;
+  !(#"l1")
 
 theorem authProg_spec :
     (emp : HPred M) ⊢ hoare emp authProg

@@ -33,25 +33,24 @@ example :
   nth_grw 1 [persistent_hoare.dup]
   xsimpl
 
-example : (emp : HPred _) ⊢ {{(hoare P e Q ∗ P) ∗ (hoare P e Q ∗ P)}} (e ;; e.ren Nat.succ)
+example : (emp : HPred _) ⊢ {{(hoare P e Q ∗ P) ∗ (hoare P e Q ∗ P)}} (e ;; e)
     {{_v. Trueₕ}} := by
   apply hoare_bind (h1 := by grw [← hoare_frame (R := hoare P e Q ∗ P)]; exact hoare_call)
   intro v
-  rw [show Expr.subst0 (Lang.Expr.U.ren Nat.succ e) (↑v) = e by
-    simp only [Lang.Expr.U.subst0, Lang.Expr.U.subst_shift, Lang.Expr.U.subst_id]]
+  norm_subst
   grw [← hoare_post (fun _ => HPred.true_intro)]
   grw [← hoare_pre (entails_of_eq (SepLogic.star_comm _ _)), ← hoare_frame]
   exact hoare_call
 
 /-! ## Löb: a recursive program -/
 
-theorem hoare_rec_call {body : Expr} {a : Val} {Φ : Val → HPred M}
-    (h : (emp : HPred _) ⊢ {{ {{P}} (.app (.val (.recc body)) (.val a)) {{v. Φ v}} ∗ P}}
-      (recUnfold body a) {{v. Φ v}}) :
-    (emp : HPred _) ⊢ {{P}} (.app (.val (.recc body)) (.val a)) {{v. Φ v}} :=
+theorem hoare_rec_call {f x : Binder} {body : Expr} {a : Val} {Φ : Val → HPred M}
+    (h : (emp : HPred _) ⊢ {{ {{P}} (.app (.val (.recv f x body)) (.val a)) {{v. Φ v}} ∗ P}}
+      (recUnfold f x body a) {{v. Φ v}}) :
+    (emp : HPred _) ⊢ {{P}} (.app (.val (.recv f x body)) (.val a)) {{v. Φ v}} :=
   hoare_rec_spec (wp_of_hoare h)
 
-def loopProg : Expr := ↑(μₑ (#1 @ₑ #0)) @ₑ ↑unitᵥ
+def loopProg : Expr := ↑(μᵥ "f" "x", #"f" @ₑ #"x") @ₑ ↑unitᵥ
 
 theorem loop_spec {Φ : Val → HPred M} : (emp : HPred _) ⊢ {{(emp : HPred M)}} loopProg {{v. Φ v}} :=
   hoare_rec_call hoare_call

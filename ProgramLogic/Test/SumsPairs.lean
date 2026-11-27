@@ -35,7 +35,7 @@ example {v1 v2 : Val} : (emp : HPred _) ⊢
 
 example {v : Val} :
     (emp : HPred _) ⊢
-        {{(emp : HPred M)}} (caseₑ ↑(inlᵥ v) of inl ⇒ #0 | inr ⇒ 0) {{w. ⌜w = v⌝}} := by
+        {{(emp : HPred M)}} (caseₑ ↑(inlᵥ v) of inl "x" ⇒ #"x" | inr "x" ⇒ 0) {{w. ⌜w = v⌝}} := by
   apply hoare_case_inl
   norm_subst
   hoare_frame hoare_val
@@ -44,7 +44,7 @@ example {v : Val} :
 
 example {v : Val} :
     (emp : HPred _) ⊢
-        {{(emp : HPred M)}} (caseₑ ↑(inrᵥ v) of inl ⇒ 0 | inr ⇒ #0) {{w. ⌜w = v⌝}} := by
+        {{(emp : HPred M)}} (caseₑ ↑(inrᵥ v) of inl "x" ⇒ 0 | inr "x" ⇒ #"x") {{w. ⌜w = v⌝}} := by
   apply hoare_case_inr
   norm_subst
   hoare_frame hoare_val
@@ -52,7 +52,7 @@ example {v : Val} :
   xsimpl
 
 example : (emp : HPred _) ⊢
-    {{(emp : HPred M)}} (caseₑ inrₑ 3 of inl ⇒ 0 | inr ⇒ #0 +ₑ 1) {{w. ⌜w = 4⌝}} := by
+    {{(emp : HPred M)}} (caseₑ inrₑ 3 of inl "x" ⇒ 0 | inr "x" ⇒ #"x" +ₑ 1) {{w. ⌜w = 4⌝}} := by
   hoare_pures
   hoare_frame hoare_val
   intro w; apply sepConj_pure_elim_l; rintro rfl
@@ -61,7 +61,7 @@ example : (emp : HPred _) ⊢
 
 example :
     (emp : HPred _) ⊢
-        {{(emp : HPred M)}} (caseₑ inlₑ ↑unitᵥ of inl ⇒ 0 | inr ⇒ #0 +ₑ 1) {{w. ⌜w = 0⌝}} := by
+        {{(emp : HPred M)}} (caseₑ inlₑ ↑unitᵥ of inl "x" ⇒ 0 | inr "x" ⇒ #"x" +ₑ 1) {{w. ⌜w = 0⌝}} := by
   hoare_pures
   hoare_frame hoare_val
   intro w; apply sepConj_pure_elim_l; rintro rfl
@@ -81,7 +81,7 @@ example : (emp : HPred _) ⊢ {{(emp : HPred M)}} (fstₑ ⟨1 +ₑ 1, 2⟩ₑ) 
   norm_num
   exact HPred.prop_intro trivial
 
-example : (emp : HPred _) ⊢ {{(emp : HPred M)}} ((3 ;; #0 +ₑ 1) +ₑ 10) {{w. ⌜w = 14⌝}} := by
+example : (emp : HPred _) ⊢ {{(emp : HPred M)}} ((letₑ "x" := 3 in #"x" +ₑ 1) +ₑ 10) {{w. ⌜w = 14⌝}} := by
   hoare_pures
   hoare_frame hoare_val
   intro w; apply sepConj_pure_elim_l; rintro rfl

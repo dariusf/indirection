@@ -10,6 +10,10 @@ backward.isDefEq.respectTransparency = false
 name = "indirection-program-logic"
 path = "../ProgramLogic"
 
+[[require]]
+name = "Autosubst2"
+git = "https://github.com/dariusf/autosubst2"
+
 [[lean_lib]]
 name = "Examples"
 globs = ["Examples.+"]
