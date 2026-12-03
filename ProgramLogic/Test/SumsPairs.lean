@@ -12,13 +12,13 @@ open Generic
 
 variable {M : Type → Type} [∀ P, RA (M P)] [StdRA M]
 
-example : ⊢ {{(emp : HPred M)}} [e| fst (1, 2)] {{w. ⌜w = 1⌝}} := by
+example : ⊢ {{(emp : HPred M)}} [e| fst (1, 2)] {{w. ⌜w = [v| 1]⌝}} := by
   hoare_pures
   hoare_frame hoare_val
   intro w; apply sepConj_pure_elim_l; rintro rfl
   xsimpl
 
-example : ⊢ {{(emp : HPred M)}} [e| snd (1, 2)] {{w. ⌜w = 2⌝}} := by
+example : ⊢ {{(emp : HPred M)}} [e| snd (1, 2)] {{w. ⌜w = [v| 2]⌝}} := by
   hoare_pures
   hoare_frame hoare_val
   intro w; apply sepConj_pure_elim_l; rintro rfl
@@ -47,7 +47,7 @@ example {v : Val} :
   xsimpl
 
 example :
-    ⊢ {{(emp : HPred M)}} [e| match inr 3 with inl x -> 0 | inr x -> x + 1] {{w. ⌜w = 4⌝}} := by
+    ⊢ {{(emp : HPred M)}} [e| match inr 3 with inl x -> 0 | inr x -> x + 1] {{w. ⌜w = [v| 4]⌝}} := by
   hoare_pures
   hoare_frame hoare_val
   intro w; apply sepConj_pure_elim_l; rintro rfl
@@ -55,7 +55,7 @@ example :
   exact HPred.prop_intro trivial
 
 example :
-    ⊢ {{(emp : HPred M)}} [e| match inl () with inl x -> 0 | inr x -> x + 1] {{w. ⌜w = 0⌝}} := by
+    ⊢ {{(emp : HPred M)}} [e| match inl () with inl x -> 0 | inr x -> x + 1] {{w. ⌜w = [v| 0]⌝}} := by
   hoare_pures
   hoare_frame hoare_val
   intro w; apply sepConj_pure_elim_l; rintro rfl
@@ -68,14 +68,14 @@ example : ⊢ {{(emp : HPred M)}} [e| (1 + 1, 2)] {{w. ⌜w = [v| (2, 2)]⌝}} :
   norm_num
   exact HPred.prop_intro trivial
 
-example : ⊢ {{(emp : HPred M)}} [e| fst (1 + 1, 2)] {{w. ⌜w = 2⌝}} := by
+example : ⊢ {{(emp : HPred M)}} [e| fst (1 + 1, 2)] {{w. ⌜w = [v| 2]⌝}} := by
   hoare_pures
   hoare_frame hoare_val
   intro w; apply sepConj_pure_elim_l; rintro rfl
   norm_num
   exact HPred.prop_intro trivial
 
-example : ⊢ {{(emp : HPred M)}} [e| (let x = 3 in x + 1) + 10] {{w. ⌜w = 14⌝}} := by
+example : ⊢ {{(emp : HPred M)}} [e| (let x = 3 in x + 1) + 10] {{w. ⌜w = [v| 14]⌝}} := by
   hoare_pures
   hoare_frame hoare_val
   intro w; apply sepConj_pure_elim_l; rintro rfl

@@ -2,19 +2,13 @@ import Indirection.ProgramLogic.Logic.GHeapWorld
 import Indirection.ProgramLogic.RA.Map
 import Indirection.ProgramLogic.RA.Ex
 import Indirection.ProgramLogic.Language
+import Indirection.ProgramLogic.ML.Binder
 
 open scoped Classical
 
 namespace Indirection
 
 /-! # HeapLang -/
-
-inductive Binder where
-  | anon
-  | named (x : String)
-  deriving DecidableEq
-
-instance : Coe String Binder := ⟨.named⟩
 
 namespace Lang
 

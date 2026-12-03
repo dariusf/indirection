@@ -15,10 +15,7 @@ macro_rules
     `(tactic|
       (try simp only [Indirection.recUnfold, Indirection.Expr.subst', Indirection.Expr.subst,
         Indirection.Binder.named.injEq, String.reduceEq, reduceCtorEq, ↓reduceIte,
-        Nat.cast_ofNat, Nat.cast_one, Nat.cast_zero,
-        Indirection.LangNotation.ofNat_expr, Indirection.LangNotation.zero_expr,
-        Indirection.LangNotation.one_expr, Indirection.LangNotation.ofNat_val,
-        Indirection.LangNotation.zero_val, Indirection.LangNotation.one_val]))
+        Nat.cast_ofNat, Nat.cast_one, Nat.cast_zero]))
 
 /-! # hoare_pure: one det pure step -/
 
