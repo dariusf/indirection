@@ -30,7 +30,7 @@ theorem lbInv_intro {l : Loc} {n m : ℤ} (hm : n ≤ m) :
   rw [lbInv]; xsimpl
 
 theorem lbInv_load_open {l : Loc} {n : ℤ} {E : Mask} :
-    (emp : HPred M) ⊢ hoare (▷ lbInv l n) [e| !~l]
+    ⊢ hoare (▷ lbInv l n) [e| !~l]
       (fun w => (▷ lbInv l n) ∗ ⌜∃ m : ℤ, w = .int m ∧ n ≤ m⌝) E := by
   grw [← hoare_pre_later]
   nth_rw 1 [lbInv]
@@ -46,12 +46,12 @@ theorem lbInv_load_open {l : Loc} {n : ℤ} {E : Mask} :
 section Unital
 
 theorem load_lb_spec_at {l ι : Loc} {E : Mask} (hι : ι ∈ E) {n : ℤ} :
-    (emp : HPred M) ⊢ hoare (inv ι (lbInv l n)) [e| !~l]
+    ⊢ hoare (inv ι (lbInv l n)) [e| !~l]
       (fun w => ⌜∃ m : ℤ, w = .int m ∧ n ≤ m⌝) E := by
   grw [← hoare_inv_open hι]; exact lbInv_load_open
 
 theorem lbInv_store_open {l : Loc} {n j : ℤ} {E : Mask} (hj : n ≤ j) :
-    (emp : HPred M) ⊢ hoare (▷ lbInv l n) [e| ~l := ~j]
+    ⊢ hoare (▷ lbInv l n) [e| ~l := ~j]
       (fun _ => (▷ lbInv l n) ∗ emp) E := by
   grw [← hoare_pre_later]
   nth_rw 1 [lbInv]
@@ -63,12 +63,12 @@ theorem lbInv_store_open {l : Loc} {n j : ℤ} {E : Mask} (hj : n ≤ j) :
   grw [← HPred.later_intro (P := lbInv l n), lbInv_intro hj]
 
 theorem store_lb_spec_at {l ι : Loc} {E : Mask} (hι : ι ∈ E) {n j : ℤ} (hj : n ≤ j) :
-    (emp : HPred M) ⊢ hoare (inv ι (lbInv l n)) [e| ~l := ~j] (fun _ => emp) E := by
+    ⊢ hoare (inv ι (lbInv l n)) [e| ~l := ~j] (fun _ => emp) E := by
   grw [← hoare_inv_open hι]; exact lbInv_store_open hj
 
 -- incr preserves the invariant
 theorem incr_preserves_lb {l ι : Loc} {n : ℤ} :
-    (emp : HPred M) ⊢ {{inv ι (lbInv l n)}} (incr l) {{_w. Trueₕ}} := by
+    ⊢ {{inv ι (lbInv l n)}} (incr l) {{_w. Trueₕ}} := by
   rw [incr]
   grw [ownInv_dup]
   apply hoare_bind
@@ -82,7 +82,7 @@ theorem incr_preserves_lb {l ι : Loc} {n : ℤ} :
   intro v; exact HPred.true_intro
 
 theorem parallel_incr_lb_spec {l : Loc} {n : ℤ} :
-    (emp : HPred _) ⊢ hoare (l ↦ᵥ .int n : HPred M)
+    ⊢ hoare (l ↦ᵥ .int n : HPred M)
       (parProg l)
       (fun w => prop (∃ m : ℤ, w = .int m ∧ n ≤ m)) := by
   rw [parProg]

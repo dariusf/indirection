@@ -239,7 +239,7 @@ theorem fupd_timeless [Timeless P] : (▷ P) ⊢ |={E}=> P :=
   (later_timeless P).trans fupd_except0
 
 theorem fupd_intro_mask (h : ∀ ι, ι ∈ E2 → ι ∈ E1) :
-    (emp : HPred M) ⊢ |={E1,E2}=> |={E2,E1}=> emp := by
+    ⊢ |={E1,E2}=> |={E2,E1}=> emp := by
   have hd : Mask.Disj E2 (E1 \ E2) := Mask.disj_sdiff_self E2 E1
   have hE : E2 ∪ (E1 \ E2) = E1 := Mask.union_sdiff_of_subset h
   have hc := ownMask_combine (M := M) (γ := γen) hd

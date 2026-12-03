@@ -88,7 +88,7 @@ example {P1 P2 P3 P4 : HPred M} (h : P1 ∗ P3 ⊢ P4) : P1 ∗ P2 ∗ P3 ⊢ P2
 
 example {P1 P2 P3 P4 : HPred M} : ((P1 ∗ P2) ∗ P3) ∗ P4 ⊢ P1 ∗ P3 := by xsimpl
 
-example {P1 P2 P3 : HPred M} (h : (emp : HPred M) ⊢ P3) : P1 ∗ P2 ⊢ P2 ∗ (P3 ∗ P1) := by xsimpl
+example {P1 P2 P3 : HPred M} (h : ⊢ P3) : P1 ∗ P2 ⊢ P2 ∗ (P3 ∗ P1) := by xsimpl
 
 example {P1 P2 P3 P4 : HPred M} (h : P2 ∗ P3 ⊢ P4) :
     P1 ∗ P3 ∗ (P1 -∗ P2) ⊢ P4 := by xsimpl
@@ -99,7 +99,7 @@ example {P1 P2 P3 : HPred M} : P1 ∗ P2 ∗ P3 ⊢ P2 := by xsimpl
 
 example {P : HPred M} : P ⊢ emp := by xsimpl
 
-example : (emp : HPred M) ⊢ emp := by xsimpl
+example : ⊢ emp := by xsimpl
 
 example {P : HPred M} : P ⊢ Trueₕ := by xsimpl
 
@@ -141,7 +141,7 @@ example {P1 P2 P3 : HPred M} : P1 ∗ P2 ∗ P3 ⊢ P3 ∗ P2 ∗ P1 := by xsimp
 
 example {P1 P2 : HPred M} : P1 ⊢ P2 -∗ (P2 ∗ P1) := by xsimpl
 
-example {P1 : HPred M} : (emp : HPred M) ⊢ P1 -∗ P1 := by xsimpl
+example {P1 : HPred M} : ⊢ P1 -∗ P1 := by xsimpl
 
 example {P1 P2 P3 : HPred M} : P1 ∗ P2 ⊢ P1 ∗ (P3 -∗ (P3 ∗ P2)) := by xsimpl
 

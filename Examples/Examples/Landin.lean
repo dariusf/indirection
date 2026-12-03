@@ -28,7 +28,7 @@ abbrev knotBody (l : Loc) : Expr := [e|
     n * k]
 
 theorem knot_call_spec (l : Loc) : ∀ m : ℕ,
-    (emp : HPred M) ⊢ {{l ↦ᵥ [v| fun n -> ~(knotBody l)]}}
+    ⊢ {{l ↦ᵥ [v| fun n -> ~(knotBody l)]}}
     [e| ~[v| fun n -> ~(knotBody l)] ~(m : ℤ)]
     {{v. ⌜v = .int (m.factorial : ℕ)⌝ ∗ l ↦ᵥ [v| fun n -> ~(knotBody l)]}} := by
   intro m
@@ -66,7 +66,7 @@ def knotProg (n : ℕ) : Expr := [e|
   g ~(n : ℤ)]
 
 theorem knot_spec (n : ℕ) :
-    (emp : HPred M) ⊢ {{ emp }} (knotProg n) {{ v. prop (v = .int (n.factorial : ℕ)) }} := by
+    ⊢ {{ emp }} (knotProg n) {{ v. prop (v = .int (n.factorial : ℕ)) }} := by
   rw [knotProg]
   apply hoare_bind
   case h1 => apply hoare_ref

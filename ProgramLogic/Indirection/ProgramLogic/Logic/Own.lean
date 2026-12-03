@@ -170,7 +170,7 @@ theorem persistent_ownCell (hself : ∀ n, RA.pcore (cell n) = some (cell n)) :
 
 theorem ownCell_alloc (F : Finset Loc) {cell : ∀ n, M (RawPredAt M n)} (hcoh : Coherent cell)
     (hv : ∀ n, RA.valid (cell n)) :
-    (emp : HPred M) ⊢ |==> (∃ₛ γ, ⌜γ ∉ F⌝ ∗ ownCell γ cell hcoh) := by
+    ⊢ |==> (∃ₛ γ, ⌜γ ∉ F⌝ ∗ ownCell γ cell hcoh) := by
   intro k _
   apply bupd.intro
   intro k' _ xf hvalid
@@ -306,7 +306,7 @@ theorem own_bupd_eq {γ : Loc} {g g' : A}
   exact entails_refl
 
 theorem own_alloc {g : A} (hg : RA.valid g) :
-    (emp : HPred M) ⊢ |==> (∃ₛ γ, own γ g) :=
+    ⊢ |==> (∃ₛ γ, own γ g) :=
   (ownCell_alloc ∅ (constCellOf_coherent g) (fun _ => constCellOf_valid.mpr hg)).trans
     (bupd_mono (HPred.ex_elim fun γ =>
       sep_weaken_l.trans (HPred.ex_intro (f := fun γ => own (M := M) γ g) γ)))

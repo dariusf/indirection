@@ -20,7 +20,7 @@ def authProg : Expr :=
     !l1]
 
 theorem authProg_spec :
-    (emp : HPred M) ⊢ hoare emp authProg
+    ⊢ hoare emp authProg
       (fun v => prop (v = .int 7)) := by
   apply hoare_bind (h1 := hoare_ref); intro v1
   apply hoare_ex; intro l1

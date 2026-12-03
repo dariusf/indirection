@@ -117,7 +117,7 @@ theorem wp_adequacy_safe {e : Expr} {σ0 σ : PHeap} {T : List Expr} {ei : Expr}
 /-- Main result -/
 theorem hoare_adequacy {P : HPred M} {e : Expr} {σ0 σ : PHeap} {v : Val}
     {rest : List Expr} {φ : Val → Prop} {f : PHeap} {m : ℕ}
-    (htriple : (emp : HPred M) ⊢ {{P}} e {{w. prop (φ w)}})
+    (htriple : ⊢ {{P}} e {{w. prop (φ w)}})
     (halloc : (stInterp σ0 ∗ ownHeap (Auth.frag f)) ⊢ |={⊤}=> (stInterp σ0 ∗ P))
     (hf : RA.valid (Auth.auth σ0 ⬝ Auth.frag f))
     (hsteps : PoolStepsN m [e] σ0 (.val v :: rest) σ) : φ v :=
@@ -126,7 +126,7 @@ theorem hoare_adequacy {P : HPred M} {e : Expr} {σ0 σ : PHeap} {v : Val}
 
 theorem hoare_adequacy_emp {e : Expr} {σ0 σ : PHeap} {v : Val} {rest : List Expr}
     {φ : Val → Prop} {m : ℕ}
-    (htriple : (emp : HPred M) ⊢ {{(emp : HPred M)}} e {{w. prop (φ w)}})
+    (htriple : ⊢ {{(emp : HPred M)}} e {{w. prop (φ w)}})
     (hσ0 : RA.valid σ0)
     (hsteps : PoolStepsN m [e] σ0 (.val v :: rest) σ) : φ v := by
   refine hoare_adequacy (P := emp) (f := 0) htriple ?_ ?_ hsteps
@@ -140,7 +140,7 @@ theorem hoare_adequacy_emp {e : Expr} {σ0 σ : PHeap} {v : Val} {rest : List Ex
 
 theorem hoare_adequacy_safe {P : HPred M} {e : Expr} {σ0 σ : PHeap}
     {T : List Expr} {ei : Expr} {φ : Val → Prop} {f : PHeap} {m : ℕ}
-    (htriple : (emp : HPred M) ⊢ {{P}} e {{w. prop (φ w)}})
+    (htriple : ⊢ {{P}} e {{w. prop (φ w)}})
     (halloc : (stInterp σ0 ∗ ownHeap (Auth.frag f)) ⊢ |={⊤}=> (stInterp σ0 ∗ P))
     (hf : RA.valid (Auth.auth σ0 ⬝ Auth.frag f))
     (hsteps : PoolStepsN m [e] σ0 T σ) (hin : ei ∈ T) :

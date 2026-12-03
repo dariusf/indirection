@@ -30,8 +30,7 @@ instance timeless_myrecInv {f : Val} {l : Loc} :
   rw [myrecInv]; infer_instance
 
 theorem myrecInv_load_spec {f : Val} {l ι : Loc} :
-    (emp : HPred M) ⊢
-      {{inv ι (myrecInv f l)}} [e| !~l] {{w. ⌜w = [v| fun x -> ~(myrecBody f l)]⌝}} := by
+    ⊢ {{inv ι (myrecInv f l)}} [e| !~l] {{w. ⌜w = [v| fun x -> ~(myrecBody f l)]⌝}} := by
   grw [← hoare_inv_open (Mask.mem_top _)]
   rw [myrecInv]
   grw [← hoare_pre_later]
@@ -44,8 +43,7 @@ theorem hoare_myrec {A : Type} (f : Val)
     (hf : ∀ g : Val,
       ((∀ₕ y. hoare (P y) [e| ~g ~(arg y)] (Φ y) ⊤) : HPred M) ⊢
         ∀ₕ y. hoare (P y) [e| ~f ~g ~(arg y)] (Φ y) ⊤) :
-    ∀ y, (emp : HPred M) ⊢
-      {{P y}} [e| let h = ~(myrec f) in h ~(arg y)] {{v. Φ y v}} := by
+    ∀ y, ⊢ {{P y}} [e| let h = ~(myrec f) in h ~(arg y)] {{v. Φ y v}} := by
   intro y
   rw [myrec]
   apply hoare_bind (R := fun w =>
@@ -76,8 +74,7 @@ theorem hoare_myrec {A : Type} (f : Val)
       grw [← hoare_persistent_ctx ownInv_persistently]
       grw [HPred.all_elim z]
       xsimpl
-    have hcall : ∀ z, (emp : HPred M) ⊢
-        {{inv ι (myrecInv f l) ∗ P z}}
+    have hcall : ∀ z, ⊢ {{inv ι (myrecInv f l) ∗ P z}}
           [e| ~[v| fun x -> ~(myrecBody f l)] ~(arg z)]
         {{v. Φ z v}} := by
       apply hoare_loeb
@@ -117,7 +114,7 @@ def facProg (n : ℕ) : Expr := [e| let h = ~(myrec Ffac) in h ~(n : ℤ)]
 
 theorem hoare_of_loeb {A : Type} {Pf : A → HPred M} {ef : A → Expr}
     {Φ : A → Val → HPred M} {P : HPred M} {e : Expr} {Q : Val → HPred M}
-    (h : (emp : HPred M) ⊢ {{(∀ₕ y. hoare (Pf y) (ef y) (Φ y)) ∗ P}} e {{v. Q v}}) :
+    (h : ⊢ {{(∀ₕ y. hoare (Pf y) (ef y) (Φ y)) ∗ P}} e {{v. Q v}}) :
     ((∀ₕ y. hoare (Pf y) (ef y) (Φ y)) : HPred M) ⊢ {{P}} e {{v. Q v}} := by
   have hpers : ((∀ₕ y. hoare (Pf y) (ef y) (Φ y)) : HPred M) ⊢
       □ (∀ₕ y. hoare (Pf y) (ef y) (Φ y)) :=
@@ -125,8 +122,7 @@ theorem hoare_of_loeb {A : Type} {Pf : A → HPred M} {ef : A → Expr}
   exact hoare_intro hpers (wand_intro_r (wp_of_hoare h))
 
 theorem fac_spec (n : ℕ) :
-    (emp : HPred M) ⊢
-      {{emp}} (facProg n) {{v. prop (v = .int (n.factorial : ℕ))}} := by
+    ⊢ {{emp}} (facProg n) {{v. prop (v = .int (n.factorial : ℕ))}} := by
   rw [facProg]
   apply hoare_myrec (A := ℕ) Ffac (fun _ => emp)
     (fun m => (.int (m : ℤ) : Val))

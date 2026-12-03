@@ -215,7 +215,7 @@ h : False
 -/
 #guard_msgs in
 example (h : False) :
-    (emp : HPred M) ⊢ {{l ↦ᵥ [v| fun x -> 0]}}
+    ⊢ {{l ↦ᵥ [v| fun x -> 0]}}
       [e|
         ~l := ~[v| fun n -> ifz n then 1 else
           let m = n + -1 in

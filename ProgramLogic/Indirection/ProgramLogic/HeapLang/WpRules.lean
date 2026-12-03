@@ -138,8 +138,7 @@ theorem wp_lift_atomic {e : Expr} {A : HPred M} {Φ : Val → HPred M}
   exact sepConj_mono entails_refl wp_val
 
 theorem wp_ref {v : Val} :
-    (emp : HPred M) ⊢
-      wp s E (.ref (.val v)) (fun w => ∃ₛ l, ⌜w = .loc l⌝ ∗ ptsto l v) := by
+    ⊢ wp s E (.ref (.val v)) (fun w => ∃ₛ l, ⌜w = .loc l⌝ ∗ ptsto l v) := by
   apply wp_lift_atomic rfl
   · intro σ _ _
     obtain ⟨l, hl⟩ := RAMap.exists_fresh σ

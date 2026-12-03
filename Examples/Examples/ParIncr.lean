@@ -98,13 +98,10 @@ theorem trans_12 {l γ1 γ2 : Loc} {nn : ℤ} :
 /-- Open the protocol invariant around one atomic step -/
 theorem hoare_incrInv_cases {l γ1 γ2 ι : Loc} {nn : ℤ} {P : HPred WInc} {e : Expr}
     [Atomic e] {Q : Val → HPred WInc}
-    (h1 : (emp : HPred WInc) ⊢
-      hoare (st1 l γ1 nn ∗ P) e (fun w => incrInv l γ1 γ2 nn ∗ Q w) (⊤ \ {ι}))
-    (h2 : (emp : HPred WInc) ⊢
-      hoare (st2 l γ1 γ2 nn ∗ P) e (fun w => incrInv l γ1 γ2 nn ∗ Q w) (⊤ \ {ι}))
-    (h3 : (emp : HPred WInc) ⊢
-      hoare (st3 l γ1 γ2 nn ∗ P) e (fun w => incrInv l γ1 γ2 nn ∗ Q w) (⊤ \ {ι})) :
-    (emp : HPred WInc) ⊢ {{inv ι (incrInv l γ1 γ2 nn) ∗ P}} e {{w. Q w}} := by
+    (h1 : ⊢ hoare (st1 l γ1 nn ∗ P) e (fun w => incrInv l γ1 γ2 nn ∗ Q w) (⊤ \ {ι}))
+    (h2 : ⊢ hoare (st2 l γ1 γ2 nn ∗ P) e (fun w => incrInv l γ1 γ2 nn ∗ Q w) (⊤ \ {ι}))
+    (h3 : ⊢ hoare (st3 l γ1 γ2 nn ∗ P) e (fun w => incrInv l γ1 γ2 nn ∗ Q w) (⊤ \ {ι})) :
+    ⊢ {{inv ι (incrInv l γ1 γ2 nn) ∗ P}} e {{w. Q w}} := by
   grw [← hoare_inv_open_l (Mask.mem_top _), ← hoare_pre_later_l,
     ← hoare_post (fun v => sepConj_mono (HPred.later_intro) entails_refl)]
   nth_rw 1 [incrInv]
@@ -113,7 +110,7 @@ theorem hoare_incrInv_cases {l γ1 γ2 ι : Loc} {nn : ℤ} {P : HPred WInc} {e 
 
 /-- The base read establishes `incrLK`'s left disjunct -/
 theorem incrLK_base {γ1 : Loc} {nn : ℤ} :
-    (emp : HPred WInc) ⊢ incrLK γ1 nn (.int nn) := by
+    ⊢ incrLK γ1 nn (.int nn) := by
   rw [incrLK]
   grw [← HPred.or_intro_l]; exact HPred.prop_intro rfl
 
@@ -127,7 +124,7 @@ theorem incrLK_step {γ1 : Loc} {nn : ℤ} :
 
 /-- Load, opening the increment invariant -/
 theorem incr_load_spec {l γ1 γ2 ι : Loc} {nn : ℤ} :
-    (emp : HPred _) ⊢ {{inv ι (incrInv l γ1 γ2 nn) ∗ ownFrac γ2 half}}
+    ⊢ {{inv ι (incrInv l γ1 γ2 nn) ∗ ownFrac γ2 half}}
       [e| !~l]
       {{w. ownFrac γ2 half ∗ incrLK γ1 nn w}} := by
   apply hoare_incrInv_cases
@@ -150,7 +147,7 @@ theorem incr_load_spec {l γ1 γ2 ι : Loc} {nn : ℤ} :
 
 /-- Store from the base read (A) -/
 theorem incr_store_A {l γ1 γ2 ι : Loc} {nn : ℤ} :
-    (emp : HPred _) ⊢ {{inv ι (incrInv l γ1 γ2 nn) ∗ ownFrac γ2 half}}
+    ⊢ {{inv ι (incrInv l γ1 γ2 nn) ∗ ownFrac γ2 half}}
       [e| ~l := ~(nn + 1)] {{_w. ownSF γ1 .f}} := by
   apply hoare_incrInv_cases
   · -- state 1: complete the increment via the ghost `st1 → st2` transition,
@@ -175,7 +172,7 @@ theorem incr_store_A {l γ1 γ2 ι : Loc} {nn : ℤ} :
 
 /-- Store from the advanced read (B) -/
 theorem incr_store_B {l γ1 γ2 ι : Loc} {nn : ℤ} :
-    (emp : HPred _) ⊢ {{(inv ι (incrInv l γ1 γ2 nn) ∗ ownFrac γ2 half) ∗ ownSF γ1 .f}}
+    ⊢ {{(inv ι (incrInv l γ1 γ2 nn) ∗ ownFrac γ2 half) ∗ ownSF γ1 .f}}
       [e| ~l := ~(nn + 2)] {{_w. ownSF γ1 .f}} := by
   sl_pull (inv ι _)
   apply hoare_incrInv_cases
@@ -193,7 +190,7 @@ theorem incr_store_B {l γ1 γ2 ι : Loc} {nn : ℤ} :
 
 /-- per-thread increment specification -/
 theorem incr_spec {l γ1 γ2 ι : Loc} {n : ℤ} :
-    (emp : HPred _) ⊢ {{inv ι (incrInv l γ1 γ2 n) ∗ ownFrac γ2 half}}
+    ⊢ {{inv ι (incrInv l γ1 γ2 n) ∗ ownFrac γ2 half}}
     (incr l)
     {{_w. ownSF γ1 .f}} := by
   rw [incr]
@@ -224,7 +221,7 @@ def parProg (l : Loc) : Expr :=
   [e| fork ~(incr l); ~(incr l); !~l]
 
 theorem incr_load_final {l γ1 γ2 ι : Loc} {n : ℤ} :
-    (emp : HPred _) ⊢ {{inv ι (incrInv l γ1 γ2 n) ∗ ownSF γ1 .f}}
+    ⊢ {{inv ι (incrInv l γ1 γ2 n) ∗ ownSF γ1 .f}}
       [e| !~l]
       {{w. prop (w = .int (n + 1)) ∨ₕ prop (w = .int (n + 2))}} := by
   apply hoare_incrInv_cases
@@ -247,7 +244,7 @@ theorem incr_load_final {l γ1 γ2 ι : Loc} {n : ℤ} :
 
 
 theorem parallel_incr_spec {l : Loc} {n : ℤ} :
-    emp ⊢ hoare (l ↦ᵥ .int n : HPred WInc)
+    ⊢ hoare (l ↦ᵥ .int n : HPred WInc)
       (parProg l)
       (fun w => prop (w = .int (n + 1)) ∨ₕ prop (w = .int (n + 2))) := by
   apply hoare_pre_bupd

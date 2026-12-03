@@ -14,10 +14,10 @@ variable {P : HPred M} {e : Expr} {Q : Val → HPred M}
 
 /-! ## Calling a specification held as a hypothesis -/
 
-theorem hoare_call : (emp : HPred _) ⊢ {{ {{P}} e {{v. Q v}} ∗ P}} e {{v. Q v}} :=
+theorem hoare_call : ⊢ {{ {{P}} e {{v. Q v}} ∗ P}} e {{v. Q v}} :=
   hoare_of_wp hoare_elim
 
-example {R : HPred M} (hR : R ⊢ hoare P e Q) : (emp : HPred _) ⊢ {{R ∗ P}} e {{v. Q v}} := by
+example {R : HPred M} (hR : R ⊢ hoare P e Q) : ⊢ {{R ∗ P}} e {{v. Q v}} := by
   grw [hR]; exact hoare_call
 
 /-! ## Duplication and sharing -/
@@ -32,7 +32,7 @@ example :
   nth_grw 1 [persistent_hoare.dup]
   xsimpl
 
-example : (emp : HPred _) ⊢ {{(hoare P e Q ∗ P) ∗ (hoare P e Q ∗ P)}} [e| ~e; ~e]
+example : ⊢ {{(hoare P e Q ∗ P) ∗ (hoare P e Q ∗ P)}} [e| ~e; ~e]
     {{_v. Trueₕ}} := by
   apply hoare_bind (h1 := by grw [← hoare_frame (R := hoare P e Q ∗ P)]; exact hoare_call)
   intro v
@@ -44,14 +44,14 @@ example : (emp : HPred _) ⊢ {{(hoare P e Q ∗ P) ∗ (hoare P e Q ∗ P)}} [e
 /-! ## Löb: a recursive program -/
 
 theorem hoare_rec_call {f x : Binder} {body : Expr} {a : Val} {Φ : Val → HPred M}
-    (h : (emp : HPred _) ⊢ {{ {{P}} (.app (.val (.recv f x body)) (.val a)) {{v. Φ v}} ∗ P}}
+    (h : ⊢ {{ {{P}} (.app (.val (.recv f x body)) (.val a)) {{v. Φ v}} ∗ P}}
       (recUnfold f x body a) {{v. Φ v}}) :
-    (emp : HPred _) ⊢ {{P}} (.app (.val (.recv f x body)) (.val a)) {{v. Φ v}} :=
+    ⊢ {{P}} (.app (.val (.recv f x body)) (.val a)) {{v. Φ v}} :=
   hoare_rec_spec (wp_of_hoare h)
 
 def loopProg : Expr := [e| ~[v| rec f x -> f x] ()]
 
-theorem loop_spec {Φ : Val → HPred M} : (emp : HPred _) ⊢ {{(emp : HPred M)}} loopProg {{v. Φ v}} :=
+theorem loop_spec {Φ : Val → HPred M} : ⊢ {{(emp : HPred M)}} loopProg {{v. Φ v}} :=
   hoare_rec_call hoare_call
 
 /-! ## `hoare` is an opaque atom -/

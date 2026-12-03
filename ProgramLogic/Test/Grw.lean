@@ -88,24 +88,24 @@ section Triple
 variable {M : Type → Type} [∀ P, RA (M P)] [StdRA M]
 
 example (A B X : HPred M) (e : Expr) (Q : Val → HPred M) (law : A ⊢ B)
-    (h : (emp : HPred _) ⊢ {{B ∗ X}} e {{v. Q v}}) : (emp : HPred _) ⊢ {{A ∗ X}} e {{v. Q v}} := by
+    (h : ⊢ {{B ∗ X}} e {{v. Q v}}) : ⊢ {{A ∗ X}} e {{v. Q v}} := by
   grw [law]
   exact h
 
 example (ι : Loc) (P X : HPred M) (e : Expr) (Q : Val → HPred M)
-    (h : (emp : HPred _) ⊢ {{X ∗ (ownInv ι P ∗ ownInv ι P)}} e {{v. Q v}}) :
-    (emp : HPred _) ⊢ {{X ∗ ownInv ι P}} e {{v. Q v}} := by
+    (h : ⊢ {{X ∗ (ownInv ι P ∗ ownInv ι P)}} e {{v. Q v}}) :
+    ⊢ {{X ∗ ownInv ι P}} e {{v. Q v}} := by
   grw [ownInv_dup]
   exact h
 
 example (A B : HPred M) (e : Expr) (Q : Val → HPred M) (law : A ⊢ B)
-    (h : (emp : HPred _) ⊢ {{B ∗ B}} e {{v. Q v}}) : (emp : HPred _) ⊢ {{A ∗ B}} e {{v. Q v}} := by
+    (h : ⊢ {{B ∗ B}} e {{v. Q v}}) : ⊢ {{A ∗ B}} e {{v. Q v}} := by
   fail_if_success grw [← law]
   grw [law]
   exact h
 
 example (A B C X : HPred M) (e : Expr) (Q : Val → HPred M) (l1 : A ⊢ B) (l2 : B ∗ C ⊢ X)
-    (h : (emp : HPred _) ⊢ {{X}} e {{v. Q v}}) : (emp : HPred _) ⊢ {{C ∗ A}} e {{v. Q v}} := by
+    (h : ⊢ {{X}} e {{v. Q v}}) : ⊢ {{C ∗ A}} e {{v. Q v}} := by
   sl_perm A ∗ C
   grw [l1, l2]
   exact h

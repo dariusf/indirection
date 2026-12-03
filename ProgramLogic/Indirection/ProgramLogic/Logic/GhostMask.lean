@@ -60,7 +60,7 @@ theorem ownMask_combine_singleton {ι : Loc} (h : ι ∈ E) :
   have hc := ownMask_combine (M := M) (γ := γ) (Mask.disj_sdiff_singleton E ι)
   rwa [Mask.sdiff_union_of_mem h] at hc
 
-theorem ownMask_alloc : (emp : HPred M) ⊢ |==> (∃ₛ γ, ownMask γ E) :=
+theorem ownMask_alloc : ⊢ |==> (∃ₛ γ, ownMask γ E) :=
   own_alloc (DisjMask.valid_mask E)
 
 end MaskTokens

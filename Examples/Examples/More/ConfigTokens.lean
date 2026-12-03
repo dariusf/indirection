@@ -43,8 +43,7 @@ theorem ownG_op_valid {γ : Loc} {x y : Config} :
   own_op_valid.trans bupd_intro
 
 theorem ownSF_ownFrac_alloc :
-    (emp : HPred M) ⊢
-      |==> (∃ₛ γ1, ∃ₛ γ2, ((ownSF γ1 .s : HPred M) ∗ ownFrac γ2 Frac.one)) := by
+    ⊢ |==> (∃ₛ γ1, ∃ₛ γ2, ((ownSF γ1 .s : HPred M) ∗ ownFrac γ2 Frac.one)) := by
   have hvs : RA.valid ((none, some SFtok.s) : Config) := ⟨trivial, trivial⟩
   have hv1 : RA.valid ((some Frac.one, none) : Config) := by
     refine ⟨?_, trivial⟩; change (1 : ℚ) ≤ 1; norm_num

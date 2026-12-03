@@ -16,8 +16,7 @@ variable {M : Type → Type} [∀ P, RA (M P)] [StdRA M]
 /-! ## Straight-line execution -/
 
 example {l : Loc} :
-    (emp : HPred M) ⊢
-      {{l ↦ᵥ (0 : ℤ)}} [e| ~l := 1 + 2; fst (!~l, 7)] {{r. ⌜r = (3 : ℤ)⌝ ∗ l ↦ᵥ (3 : ℤ)}} := by
+    ⊢ {{l ↦ᵥ (0 : ℤ)}} [e| ~l := 1 + 2; fst (!~l, 7)] {{r. ⌜r = (3 : ℤ)⌝ ∗ l ↦ᵥ (3 : ℤ)}} := by
   hoare_pures
   apply hoare_bind (h1 := hoare_store); intro r; norm_subst
   apply hoare_pure_sep_l; intro rfl
@@ -36,8 +35,7 @@ example {l : Loc} :
   xsimpl; norm_num
 
 example {l : Loc} :
-    (emp : HPred M) ⊢
-      {{l ↦ᵥ (1 : ℤ)}} [e| match inl 2 with inl x -> ~l := x | inr x -> ~l := 9]
+    ⊢ {{l ↦ᵥ (1 : ℤ)}} [e| match inl 2 with inl x -> ~l := x | inr x -> ~l := 9]
         {{_r. l ↦ᵥ (2 : ℤ)}} := by
   hoare_pures
   grw [← hoare_post fun _ => sepConj_pure_elim_l fun _ => entails_refl]
@@ -46,7 +44,7 @@ example {l : Loc} :
 /-! ## A non-`let` evaluation context -/
 
 example {l : Loc} :
-    (emp : HPred M) ⊢ {{l ↦ᵥ (2 : ℤ)}} [e| !~l + 1] {{r. ⌜r = (3 : ℤ)⌝ ∗ l ↦ᵥ (2 : ℤ)}} := by
+    ⊢ {{l ↦ᵥ (2 : ℤ)}} [e| !~l + 1] {{r. ⌜r = (3 : ℤ)⌝ ∗ l ↦ᵥ (2 : ℤ)}} := by
   apply hoare_bind_ctx (F := .addL _) (h1 := hoare_load); intro r; simp only [Frame.fill]
   apply hoare_pure_sep_l; intro rfl
   hoare_pures
@@ -59,7 +57,7 @@ example {l : Loc} :
 def incr (l : Loc) : Expr := [e| let n = !~l in ~l := n + 1]
 
 theorem incr_spec {l : Loc} {n : ℤ} :
-    (emp : HPred M) ⊢ {{l ↦ᵥ n}} (incr l) {{_r. l ↦ᵥ (n + 1 : ℤ)}} := by
+    ⊢ {{l ↦ᵥ n}} (incr l) {{_r. l ↦ᵥ (n + 1 : ℤ)}} := by
   rw [incr]
   apply hoare_bind (h1 := hoare_load); intro r; norm_subst
   apply hoare_pure_sep_l; intro rfl
@@ -68,15 +66,14 @@ theorem incr_spec {l : Loc} {n : ℤ} :
   exact hoare_store
 
 example {l : Loc} :
-    (emp : HPred M) ⊢ {{l ↦ᵥ (0 : ℤ)}} [e| ~(incr l); ~(incr l)] {{_r. l ↦ᵥ (0 + 1 + 1 : ℤ)}} := by
+    ⊢ {{l ↦ᵥ (0 : ℤ)}} [e| ~(incr l); ~(incr l)] {{_r. l ↦ᵥ (0 + 1 + 1 : ℤ)}} := by
   apply hoare_bind (h1 := incr_spec); intro r; norm_subst
   exact incr_spec
 
 /-! ## An invariant opened mid-run -/
 
 example {l l2 ι : Loc} {v w : Val} :
-    (emp : HPred M) ⊢
-      {{inv ι (l ↦ᵥ v) ∗ l2 ↦ᵥ w}} [e| 0 + 0; !~l] {{r. ⌜r = v⌝ ∗ l2 ↦ᵥ w}} := by
+    ⊢ {{inv ι (l ↦ᵥ v) ∗ l2 ↦ᵥ w}} [e| 0 + 0; !~l] {{r. ⌜r = v⌝ ∗ l2 ↦ᵥ w}} := by
   hoare_pures
   grw [← hoare_inv_open_l (Mask.mem_top _), ← hoare_pre_later_l]
   hoare_frame hoare_load; intro r
@@ -86,14 +83,13 @@ example {l l2 ι : Loc} {v w : Val} :
 /-! ## Recursive calls -/
 
 example {A : Type} {Pf : A → HPred M} {ef : A → Expr} {Φ : A → Val → HPred M} (x : A) :
-    (emp : HPred M) ⊢
-      {{(∀ₕ y. hoare (Pf y) (ef y) (Φ y)) ∗ Pf x}} (ef x) {{v. Φ x v}} := by
+    ⊢ {{(∀ₕ y. hoare (Pf y) (ef y) (Φ y)) ∗ Pf x}} (ef x) {{v. Φ x v}} := by
   exact hoare_loeb_apply x
 
 /-! ## `hoare_step` -/
 
 example {l : Loc} :
-    (emp : HPred M) ⊢ {{l ↦ᵥ (2 : ℤ)}} [e| !~l + 1] {{r. ⌜r = (3 : ℤ)⌝ ∗ l ↦ᵥ (2 : ℤ)}} := by
+    ⊢ {{l ↦ᵥ (2 : ℤ)}} [e| !~l + 1] {{r. ⌜r = (3 : ℤ)⌝ ∗ l ↦ᵥ (2 : ℤ)}} := by
   hoare_step
   hoare_step
   hoare_frame hoare_val
@@ -101,8 +97,7 @@ example {l : Loc} :
   xsimpl; norm_num
 
 example {l : Loc} :
-    (emp : HPred M) ⊢
-      {{l ↦ᵥ (0 : ℤ)}} [e| ~l := !~l + 1; !~l] {{r. ⌜r = (1 : ℤ)⌝ ∗ l ↦ᵥ (1 : ℤ)}} := by
+    ⊢ {{l ↦ᵥ (0 : ℤ)}} [e| ~l := !~l + 1; !~l] {{r. ⌜r = (1 : ℤ)⌝ ∗ l ↦ᵥ (1 : ℤ)}} := by
   hoare_steps
   intro w; xsimpl
 

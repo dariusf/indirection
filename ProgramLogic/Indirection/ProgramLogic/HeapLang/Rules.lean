@@ -23,168 +23,162 @@ export Wp (hoare_inv_alloc_l hoare_inv_alloc hoare_intro persistent_hoare hoare_
 
 theorem hoare_bind_ctx {P : HPred M} {e : Expr} {F : Frame}
     {R : Val → HPred M} {Q : Val → HPred M}
-    (h1 : (emp : HPred M) ⊢ {{P}} e {{v. R v}} @ E)
-    (h2 : ∀ v, (emp : HPred M) ⊢ {{R v}} (F.fill (.val v)) {{w. Q w}} @ E) :
-    (emp : HPred M) ⊢ {{P}} (F.fill e) {{w. Q w}} @ E :=
+    (h1 : ⊢ {{P}} e {{v. R v}} @ E)
+    (h2 : ∀ v, ⊢ {{R v}} (F.fill (.val v)) {{w. Q w}} @ E) :
+    ⊢ {{P}} (F.fill e) {{w. Q w}} @ E :=
   Wp.hoare_bind_ctx h1 h2
 
 def Frame.fills (Fs : List Frame) (e : Expr) : Expr := Fs.foldr Frame.fill e
 
 theorem hoare_bind_ctxs {P : HPred M} {e : Expr} {F : Frame} {Fs : List Frame}
     {R : Val → HPred M} {Q : Val → HPred M}
-    (h1 : (emp : HPred M) ⊢ {{P}} e {{v. R v}} @ E)
-    (h2 : ∀ v, (emp : HPred M) ⊢ {{R v}} (Frame.fills (F :: Fs) (.val v)) {{w. Q w}} @ E) :
-    (emp : HPred M) ⊢ {{P}} (Frame.fills (F :: Fs) e) {{w. Q w}} @ E :=
+    (h1 : ⊢ {{P}} e {{v. R v}} @ E)
+    (h2 : ∀ v, ⊢ {{R v}} (Frame.fills (F :: Fs) (.val v)) {{w. Q w}} @ E) :
+    ⊢ {{P}} (Frame.fills (F :: Fs) e) {{w. Q w}} @ E :=
   Wp.hoare_bind_ctxs h1 h2
 
 theorem hoare_val {v : Val} :
-    (emp : HPred M) ⊢ {{ emp }} (.val v) {{w. ⌜w = v⌝}} @ E :=
+    ⊢ {{ emp }} (.val v) {{w. ⌜w = v⌝}} @ E :=
   hoare_of_wp (Entails.trans (by xsimpl) (wp_val (Φ := fun w => ⌜w = v⌝)))
 
 theorem hoare_bind {P : HPred M} {x : Binder} {e1 e2 : Expr}
     {R : Val → HPred M} {Q : Val → HPred M}
-    (h1 : (emp : HPred M) ⊢ {{P}} e1 {{v. R v}} @ E)
-    (h2 : ∀ v, (emp : HPred M) ⊢ {{R v}} (Expr.subst' x v e2) {{w. Q w}} @ E) :
-    (emp : HPred M) ⊢ {{P}} (.letin x e1 e2) {{w. Q w}} @ E :=
+    (h1 : ⊢ {{P}} e1 {{v. R v}} @ E)
+    (h2 : ∀ v, ⊢ {{R v}} (Expr.subst' x v e2) {{w. Q w}} @ E) :
+    ⊢ {{P}} (.letin x e1 e2) {{w. Q w}} @ E :=
   hoare_of_wp (Entails.trans (wp_of_hoare h1)
     (Entails.trans (wp_mono (fun v => wp_of_hoare (h2 v))) wp_bind))
 
 theorem hoare_rec {P : HPred M} {f x : Binder} {body : Expr} {v : Val}
     {Q : Val → HPred M}
-    (h : (emp : HPred M) ⊢ {{P}} (recUnfold f x body v) {{w. Q w}} @ E) :
-    (emp : HPred M) ⊢ {{P}} (.app (.val (.recv f x body)) (.val v)) {{w. Q w}} @ E :=
+    (h : ⊢ {{P}} (recUnfold f x body v) {{w. Q w}} @ E) :
+    ⊢ {{P}} (.app (.val (.recv f x body)) (.val v)) {{w. Q w}} @ E :=
   hoare_of_wp (Entails.trans (wp_of_hoare h) wp_rec)
 
 theorem hoare_let {P : HPred M} {x : Binder} {v : Val} {e2 : Expr}
     {Q : Val → HPred M}
-    (h : (emp : HPred M) ⊢ {{P}} (Expr.subst' x v e2) {{w. Q w}} @ E) :
-    (emp : HPred M) ⊢ {{P}} (.letin x (.val v) e2) {{w. Q w}} @ E :=
+    (h : ⊢ {{P}} (Expr.subst' x v e2) {{w. Q w}} @ E) :
+    ⊢ {{P}} (.letin x (.val v) e2) {{w. Q w}} @ E :=
   hoare_of_wp (Entails.trans (wp_of_hoare h) wp_let)
 
 theorem hoare_ifz_zero {P : HPred M} {e1 e2 : Expr}
     {Q : Val → HPred M}
-    (h : (emp : HPred M) ⊢ {{P}} e1 {{w. Q w}} @ E) :
-    (emp : HPred M) ⊢ {{P}} (.ifz (.val (.int 0)) e1 e2) {{w. Q w}} @ E :=
+    (h : ⊢ {{P}} e1 {{w. Q w}} @ E) :
+    ⊢ {{P}} (.ifz (.val (.int 0)) e1 e2) {{w. Q w}} @ E :=
   hoare_of_wp (Entails.trans (wp_of_hoare h) wp_ifz_zero)
 
 theorem hoare_ifz_nz {P : HPred M} {m : ℤ} {e1 e2 : Expr}
     {Q : Val → HPred M} (hm : m ≠ 0)
-    (h : (emp : HPred M) ⊢ {{P}} e2 {{w. Q w}} @ E) :
-    (emp : HPred M) ⊢ {{P}} (.ifz (.val (.int m)) e1 e2) {{w. Q w}} @ E :=
+    (h : ⊢ {{P}} e2 {{w. Q w}} @ E) :
+    ⊢ {{P}} (.ifz (.val (.int m)) e1 e2) {{w. Q w}} @ E :=
   hoare_of_wp (Entails.trans (wp_of_hoare h) (wp_ifz_nz hm))
 
 theorem hoare_pure_val {e : Expr} {r : Val} [PureCtx e (.val r)] :
-    (emp : HPred M) ⊢ {{ emp }} e {{w. ⌜w = r⌝}} @ E :=
+    ⊢ {{ emp }} e {{w. ⌜w = r⌝}} @ E :=
   hoare_of_wp (Entails.trans (HPred.prop_intro rfl)
     (Entails.trans (wp_val (Φ := fun w => ⌜w = r⌝)) wp_pure_redex))
 
 theorem hoare_recf {f x : Binder} {e : Expr} :
-    (emp : HPred M) ⊢ {{ emp }} (.recf f x e) {{w. ⌜w = .recv f x e⌝}} @ E :=
+    ⊢ {{ emp }} (.recf f x e) {{w. ⌜w = .recv f x e⌝}} @ E :=
   hoare_pure_val
 
 theorem hoare_add {m p : ℤ} :
-    (emp : HPred M) ⊢ {{ emp }} (.add (.val (.int m)) (.val (.int p))) {{w. ⌜w = .int (m + p)⌝}} @ E :=
+    ⊢ {{ emp }} (.add (.val (.int m)) (.val (.int p))) {{w. ⌜w = .int (m + p)⌝}} @ E :=
   hoare_pure_val
 
 theorem hoare_mul {m p : ℤ} :
-    (emp : HPred M) ⊢ {{ emp }} (.mul (.val (.int m)) (.val (.int p))) {{w. ⌜w = .int (m * p)⌝}} @ E :=
+    ⊢ {{ emp }} (.mul (.val (.int m)) (.val (.int p))) {{w. ⌜w = .int (m * p)⌝}} @ E :=
   hoare_pure_val
 
 theorem hoare_le {m p : ℤ} :
-    (emp : HPred M) ⊢ {{ emp }} (.le (.val (.int m)) (.val (.int p)))
+    ⊢ {{ emp }} (.le (.val (.int m)) (.val (.int p)))
       {{w. ⌜w = .int (if m ≤ p then 0 else 1)⌝}} @ E :=
   hoare_pure_val
 
 theorem hoare_eq {m p : ℤ} :
-    (emp : HPred M) ⊢ {{ emp }} (.eq (.val (.int m)) (.val (.int p)))
+    ⊢ {{ emp }} (.eq (.val (.int m)) (.val (.int p)))
       {{w. ⌜w = .int (if m = p then 0 else 1)⌝}} @ E :=
   hoare_pure_val
 
 theorem hoare_pair {v1 v2 : Val} :
-    (emp : HPred M) ⊢ {{ emp }} (.pair (.val v1) (.val v2)) {{w. ⌜w = .pairv v1 v2⌝}} @ E :=
+    ⊢ {{ emp }} (.pair (.val v1) (.val v2)) {{w. ⌜w = .pairv v1 v2⌝}} @ E :=
   hoare_pure_val
 
 theorem hoare_fst {v1 v2 : Val} :
-    (emp : HPred M) ⊢ {{ emp }} (.fst (.val (.pairv v1 v2))) {{w. ⌜w = v1⌝}} @ E :=
+    ⊢ {{ emp }} (.fst (.val (.pairv v1 v2))) {{w. ⌜w = v1⌝}} @ E :=
   hoare_pure_val
 
 theorem hoare_snd {v1 v2 : Val} :
-    (emp : HPred M) ⊢ {{ emp }} (.snd (.val (.pairv v1 v2))) {{w. ⌜w = v2⌝}} @ E :=
+    ⊢ {{ emp }} (.snd (.val (.pairv v1 v2))) {{w. ⌜w = v2⌝}} @ E :=
   hoare_pure_val
 
 theorem hoare_inj1 {v : Val} :
-    (emp : HPred M) ⊢ {{ emp }} (.inj1 (.val v)) {{w. ⌜w = .inj1 v⌝}} @ E :=
+    ⊢ {{ emp }} (.inj1 (.val v)) {{w. ⌜w = .inj1 v⌝}} @ E :=
   hoare_pure_val
 
 theorem hoare_inj2 {v : Val} :
-    (emp : HPred M) ⊢ {{ emp }} (.inj2 (.val v)) {{w. ⌜w = .inj2 v⌝}} @ E :=
+    ⊢ {{ emp }} (.inj2 (.val v)) {{w. ⌜w = .inj2 v⌝}} @ E :=
   hoare_pure_val
 
 theorem hoare_case_inl {P : HPred M} {v : Val} {x1 x2 : Binder} {e1 e2 : Expr}
     {Q : Val → HPred M}
-    (h : (emp : HPred M) ⊢ {{P}} (Expr.subst' x1 v e1) {{w. Q w}} @ E) :
-    (emp : HPred M) ⊢ {{P}} (.case (.val (.inj1 v)) x1 e1 x2 e2) {{w. Q w}} @ E :=
+    (h : ⊢ {{P}} (Expr.subst' x1 v e1) {{w. Q w}} @ E) :
+    ⊢ {{P}} (.case (.val (.inj1 v)) x1 e1 x2 e2) {{w. Q w}} @ E :=
   hoare_of_wp (Entails.trans (wp_of_hoare h) wp_case_inl)
 
 theorem hoare_case_inr {P : HPred M} {v : Val} {x1 x2 : Binder} {e1 e2 : Expr}
     {Q : Val → HPred M}
-    (h : (emp : HPred M) ⊢ {{P}} (Expr.subst' x2 v e2) {{w. Q w}} @ E) :
-    (emp : HPred M) ⊢ {{P}} (.case (.val (.inj2 v)) x1 e1 x2 e2) {{w. Q w}} @ E :=
+    (h : ⊢ {{P}} (Expr.subst' x2 v e2) {{w. Q w}} @ E) :
+    ⊢ {{P}} (.case (.val (.inj2 v)) x1 e1 x2 e2) {{w. Q w}} @ E :=
   hoare_of_wp (Entails.trans (wp_of_hoare h) wp_case_inr)
 
 theorem hoare_ref {v : Val} :
-    (emp : HPred M) ⊢
-        hoare emp (.ref (.val v))
+    ⊢ hoare emp (.ref (.val v))
           (fun w : Val => ∃ₛ l, ⌜w = .loc l⌝ ∗ ptsto l v) E :=
   hoare_of_wp wp_ref
 
 theorem hoare_load {l : Loc} {v : Val} :
-    (emp : HPred M) ⊢
-        hoare (ptsto l v) (.load (.val (.loc l)))
+    ⊢ hoare (ptsto l v) (.load (.val (.loc l)))
           (fun w => ⌜w = v⌝ ∗ ptsto l v) E :=
   hoare_of_wp wp_load
 
 theorem hoare_store {l : Loc} {v0 w : Val} :
-    (emp : HPred M) ⊢
-        hoare (ptsto l v0) (.store (.val (.loc l)) (.val w))
+    ⊢ hoare (ptsto l v0) (.store (.val (.loc l)) (.val w))
           (fun r : Val => ⌜r = .unit⌝ ∗ ptsto l w) E :=
   hoare_of_wp wp_store
 
 theorem hoare_faa {l : Loc} {nn m : ℤ} :
-    (emp : HPred M) ⊢
-        hoare (ptsto l (.int nn : Val)) (.faa (.val (.loc l)) (.val (.int m)))
+    ⊢ hoare (ptsto l (.int nn : Val)) (.faa (.val (.loc l)) (.val (.int m)))
           (fun w : Val => ⌜w = .int nn⌝ ∗ ptsto l (.int (nn + m) : Val)) E :=
   hoare_of_wp wp_faa
 
 theorem hoare_cas {l : Loc} {v v1 v2 : Val} :
-    (emp : HPred M) ⊢
-        hoare (ptsto l v) (.cas (.val (.loc l)) (.val v1) (.val v2))
+    ⊢ hoare (ptsto l v) (.cas (.val (.loc l)) (.val v1) (.val v2))
           (fun w : Val => ⌜w = .int (casRes v1 v)⌝ ∗ ptsto l (casNew v1 v2 v)) E :=
   hoare_of_wp wp_cas
 
 theorem hoare_fork {P : HPred M} {e : Expr}
-    (h : (emp : HPred M) ⊢ {{P}} e {{_w. Trueₕ}}) :
-    (emp : HPred M) ⊢ {{P}} (.fork e) {{w. prop (w = .unit)}} @ E :=
+    (h : ⊢ {{P}} e {{_w. Trueₕ}}) :
+    ⊢ {{P}} (.fork e) {{w. prop (w = .unit)}} @ E :=
   hoare_of_wp (Entails.trans (Entails.trans (wp_of_hoare h) (sepConj_emp_r_mpr))
     (Entails.trans (sepConj_mono entails_refl (fun _ _ => rfl)) wp_fork))
 
 theorem hoare_fork_bind {P Q : HPred M} {x : Binder} {ef ek : Expr}
     {Qf : Val → HPred M}
-    (hf : (emp : HPred M) ⊢ {{P}} ef {{_w. Trueₕ}})
-    (hk : (emp : HPred M) ⊢ {{Q}} (Expr.subst' x .unit ek) {{w. Qf w}} @ E) :
-    (emp : HPred M) ⊢ {{P ∗ Q}} (.letin x (.fork ef) ek) {{w. Qf w}} @ E :=
+    (hf : ⊢ {{P}} ef {{_w. Trueₕ}})
+    (hk : ⊢ {{Q}} (Expr.subst' x .unit ek) {{w. Qf w}} @ E) :
+    ⊢ {{P ∗ Q}} (.letin x (.fork ef) ek) {{w. Qf w}} @ E :=
   hoare_of_wp (Entails.trans
     (Entails.trans (sepConj_mono (wp_of_hoare hf) (wp_of_hoare hk))
       (wp_fork (Ψ := fun v => wp true E (Expr.subst' x v ek) Qf))) wp_bind)
 
 theorem hoare_cas_ifz {P F : HPred M} {l : Loc} {v1 v2 : Val} {S : Val → HPred M}
     {x : String} {eS eF : Expr} {Q : Val → HPred M}
-    (hcas : (emp : HPred M) ⊢ {{P}} (.cas (.val (.loc l)) (.val v1) (.val v2))
+    (hcas : ⊢ {{P}} (.cas (.val (.loc l)) (.val v1) (.val v2))
       {{w. F ∗ (∃ₛ v, ⌜w = .int (casRes v1 v)⌝ ∗ S v)}} @ E)
-    (hS : (emp : HPred M) ⊢ {{F ∗ S v1}} (Expr.subst x (.int 0) eS) {{w. Q w}} @ E)
-    (hF : ∀ v, v ≠ v1 → (emp : HPred M) ⊢ {{F ∗ S v}} (Expr.subst x (.int 1) eF) {{w. Q w}} @ E) :
-    (emp : HPred M) ⊢
-      {{P}} (.letin (.named x) (.cas (.val (.loc l)) (.val v1) (.val v2)) (.ifz (.var x) eS eF))
+    (hS : ⊢ {{F ∗ S v1}} (Expr.subst x (.int 0) eS) {{w. Q w}} @ E)
+    (hF : ∀ v, v ≠ v1 → ⊢ {{F ∗ S v}} (Expr.subst x (.int 1) eF) {{w. Q w}} @ E) :
+    ⊢ {{P}} (.letin (.named x) (.cas (.val (.loc l)) (.val v1) (.val v2)) (.ifz (.var x) eS eF))
         {{w. Q w}} @ E := by
   apply hoare_bind (h1 := hcas)
   intro w
@@ -203,18 +197,17 @@ theorem hoare_cas_ifz {P F : HPred M} {l : Loc} {v1 v2 : Val} {S : Val → HPred
 
 theorem hoare_rec_later {P Q : HPred M} {f x : Binder} {body : Expr} {v : Val}
     {Φ : Val → HPred M}
-    (h : (emp : HPred M) ⊢ {{Q ∗ P}} (recUnfold f x body v) {{w. Φ w}} @ E) :
-    (emp : HPred M) ⊢ {{(▷ Q) ∗ P}} (.app (.val (.recv f x body)) (.val v)) {{w. Φ w}} @ E := by
+    (h : ⊢ {{Q ∗ P}} (recUnfold f x body v) {{w. Φ w}} @ E) :
+    ⊢ {{(▷ Q) ∗ P}} (.app (.val (.recv f x body)) (.val v)) {{w. Φ w}} @ E := by
   have := beta_redex f x body v
   exact hoare_pure_later h
 
 theorem hoare_fix {A : Type} {Pf : A → HPred M} {arg : A → Val} {Φ : A → Val → HPred M}
     {f y : Binder} {body : Expr}
-    (h : ∀ x, (emp : HPred M) ⊢
-      {{(∀ₕ z. hoare (Pf z) (.app (.val (.recv f y body)) (.val (arg z))) (Φ z) E) ∗
+    (h : ∀ x, ⊢ {{(∀ₕ z. hoare (Pf z) (.app (.val (.recv f y body)) (.val (arg z))) (Φ z) E) ∗
         Pf x}}
       (recUnfold f y body (arg x)) {{v. Φ x v}} @ E) :
-    ∀ x, (emp : HPred M) ⊢ {{Pf x}} (.app (.val (.recv f y body)) (.val (arg x))) {{v. Φ x v}} @ E := by
+    ∀ x, ⊢ {{Pf x}} (.app (.val (.recv f y body)) (.val (arg x))) {{v. Φ x v}} @ E := by
   apply hoare_loeb
   intro x
   exact hoare_rec_later (h x)
@@ -222,7 +215,7 @@ theorem hoare_fix {A : Type} {Pf : A → HPred M} {arg : A → Val} {Φ : A → 
 theorem hoare_rec_spec {f x : Binder} {body : Expr} {a : Val} {P : HPred M} {Φ : Val → HPred M}
     (h : (hoare P (.app (.val (.recv f x body)) (.val a)) Φ E ∗ P)
       ⊢ wp true E (recUnfold f x body a) Φ) :
-    (emp : HPred M) ⊢ hoare P (.app (.val (.recv f x body)) (.val a)) Φ E := by
+    ⊢ hoare P (.app (.val (.recv f x body)) (.val a)) Φ E := by
   have := beta_redex f x body a
   apply HPred.goedel_loeb
   apply hoare_intro (loeb_ctx_boxed persistent_hoare.intro)
