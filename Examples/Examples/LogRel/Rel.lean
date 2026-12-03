@@ -34,7 +34,7 @@ variable {M : Type → Type} [∀ P, RA (M P)] [RAFunctor M]
 
 def Lfun (L : Cfg × Cfg → HPred M) (p : Cfg × Cfg) : HPred M :=
   prop (IsValue p.1.2 → terminates p.2) ∧ₕ
-    (∀ₕ c1'. (prop (contextual_step p.1 c1') →ₕ |==> (▷ (L (c1', p.2)))))
+    (∀ₛ c1', (prop (contextual_step p.1 c1') →ₕ |==> (▷ (L (c1', p.2)))))
 
 theorem Lfun_contr : Contractive (Lfun (M := M)) := by
   intro P Q k hag p
@@ -89,25 +89,25 @@ theorem L_rel_red_l {c1 c1' c2 : Cfg} {k : Knot M}
     exact he
 
 theorem L_rel_mono_r_elim {a b c : Cfg} {k : Knot M}
-    (h : (□ (∀ₕ c. (L_rel (M := M) (c, a) -∗ L_rel (c, b)))) k)
+    (h : (□ (∀ₛ c, (L_rel (M := M) (c, a) -∗ L_rel (c, b)))) k)
     (hc : L_rel (c, a) k) :
     L_rel (c, b) k :=
   wand_elim_r k
     (sepConj_mono_r (Entails.trans persistently_elim (HPred.all_elim c)) k
       (Persistent.and_sep
         ⟨fun _ hk =>
-          persistently_idem (P := ∀ₕ c. (L_rel (M := M) (c, a) -∗ L_rel (c, b))) ▸ hk,
+          persistently_idem (P := ∀ₛ c, (L_rel (M := M) (c, a) -∗ L_rel (c, b))) ▸ hk,
           persistently_elim⟩
         k ⟨hc, h⟩))
 
 theorem L_rel_mono_r {a b : Cfg} (ht : terminates a → terminates b) :
-    Trueₕ ⊢ □ (∀ₕ c. (L_rel (M := M) (c, a) -∗ L_rel (c, b))) := by
-  have hpers : ▷ (□ (∀ₕ c. (L_rel (M := M) (c, a) -∗ L_rel (c, b)))) ⊢
-      □ (▷ (□ (∀ₕ c. (L_rel (M := M) (c, a) -∗ L_rel (c, b))))) := by
+    Trueₕ ⊢ □ (∀ₛ c, (L_rel (M := M) (c, a) -∗ L_rel (c, b))) := by
+  have hpers : ▷ (□ (∀ₛ c, (L_rel (M := M) (c, a) -∗ L_rel (c, b)))) ⊢
+      □ (▷ (□ (∀ₛ c, (L_rel (M := M) (c, a) -∗ L_rel (c, b))))) := by
     conv_lhs => rw [persistently_idem]
     exact persistently_later
   have hbody : ∀ c : Cfg,
-      (▷ (□ (∀ₕ c. (L_rel (M := M) (c, a) -∗ L_rel (c, b)))) ∗ L_rel (M := M) (c, a)) ⊢
+      (▷ (□ (∀ₛ c, (L_rel (M := M) (c, a) -∗ L_rel (c, b)))) ∗ L_rel (M := M) (c, a)) ⊢
         L_rel (c, b) := by
     intro c k hk
     obtain ⟨h1, h2⟩ := L_rel_elim (sep_weaken_l k hk)
@@ -115,7 +115,7 @@ theorem L_rel_mono_r {a b : Cfg} (ht : terminates a → terminates b) :
     · exact fun hv => ht (h1 hv)
     · intro c1 hs
       have hsep : ((|==> (▷ L_rel (M := M) (c1, a))) ∗
-          ▷ (□ (∀ₕ c. (L_rel (M := M) (c, a) -∗ L_rel (c, b))))) k :=
+          ▷ (□ (∀ₛ c, (L_rel (M := M) (c, a) -∗ L_rel (c, b))))) k :=
         Persistent.and_sep ⟨hpers, persistently_elim⟩ k ⟨h2 c1 hs, sep_weaken_r k hk⟩
       refine bupd_mono (Entails.trans later_sepConj_mpr (HPred.later_mono ?_)) k
         (bupd_frame_r k hsep)
@@ -181,19 +181,19 @@ section Carriers
 variable {M : Type → Type} [∀ P, RA (M P)] [RAFunctor M] [InG M TieF]
 
 def Kpre (V : CTm × CTm → HPred M) (E1 E2 : Ectx) : HPred M :=
-  ∀ₕ v1 v2. (V (v1, v2) -∗
-    (∀ₕ h1 h2. (heap_sat_gen V h1 h2 -∗
+  ∀ₛ v1 v2, (V (v1, v2) -∗
+    (∀ₛ h1 h2, (heap_sat_gen V h1 h2 -∗
       O_rel (h1, plug E1 v1) (h2, plug E2 v2))))
 
 def Rpre (V : CTm × CTm → HPred M) (e1 e2 : CTm) : HPred M :=
-  ∀ₕ E1 E2. ((▷ (Kpre V E1 E2)) -∗
-    (∀ₕ h1 h2. (heap_sat_gen V h1 h2 -∗
+  ∀ₛ E1 E2, ((▷ (Kpre V E1 E2)) -∗
+    (∀ₛ h1 h2, (heap_sat_gen V h1 h2 -∗
       O_rel (h1, plug E1 e1) (h2, plug E2 e2))))
 
 def Vbody (V : CTm × CTm → HPred M) (p : CTm × CTm) : HPred M :=
   match p.1, p.2 with
   | .lam e1, .lam e2 =>
-    □ (∀ₕ u1 u2. (prop (IsValue u1 ∧ IsValue u2) →ₕ
+    □ (∀ₛ u1 u2, (prop (IsValue u1 ∧ IsValue u2) →ₕ
       ((▷ (V (u1, u2))) -∗ Rpre V (.app (.lam e1) u1) (.app (.lam e2) u2))))
   | .loc l1, .loc l2 => tied l1 l2
   | _, _ => Falseₕ
@@ -250,8 +250,8 @@ def R_rel (e1 e2 : CTm) : HPred M := Rpre V_rel e1 e2
 def K_rel (E1 E2 : Ectx) : HPred M := Kpre V_rel E1 E2
 
 def E_rel (e1 e2 : CTm) : HPred M :=
-  ∀ₕ E1 E2. (K_rel E1 E2 -∗
-    (∀ₕ h1 h2. (heap_sat_gen V_rel h1 h2 -∗
+  ∀ₛ E1 E2, (K_rel E1 E2 -∗
+    (∀ₛ h1 h2, (heap_sat_gen V_rel h1 h2 -∗
       O_rel (h1, plug E1 e1) (h2, plug E2 e2))))
 
 theorem V_rel_isValue {v1 v2 : CTm} {k : Knot M} (hv : V_rel (v1, v2) k) :
@@ -272,7 +272,7 @@ theorem V_rel_loc_of_tied {l1 l2 : Loc} :
   fun _ ht => V_rel_loc_iff.mpr ht
 
 theorem V_rel_intro_lam {e1 e2 : Tm 1} {k : Knot M}
-    (hbody : (□ (∀ₕ u1 u2. (prop (IsValue u1 ∧ IsValue u2) →ₕ
+    (hbody : (□ (∀ₛ u1 u2, (prop (IsValue u1 ∧ IsValue u2) →ₕ
       ((▷ (V_rel (M := M) (u1, u2))) -∗
         Rpre V_rel (.app (.lam e1) u1) (.app (.lam e2) u2))))) k) :
     V_rel (.lam e1, .lam e2) k := by
@@ -282,7 +282,7 @@ theorem V_rel_intro_lam {e1 e2 : Tm 1} {k : Knot M}
 
 theorem V_rel_elim_lam {e1 e2 : Tm 1} {k : Knot M}
     (hv : V_rel (M := M) (.lam e1, .lam e2) k) :
-    (□ (∀ₕ u1 u2. (prop (IsValue u1 ∧ IsValue u2) →ₕ
+    (□ (∀ₛ u1 u2, (prop (IsValue u1 ∧ IsValue u2) →ₕ
       ((▷ (V_rel (M := M) (u1, u2))) -∗
         Rpre V_rel (.app (.lam e1) u1) (.app (.lam e2) u2))))) k := by
   rw [show V_rel (M := M) (Tm.lam e1, Tm.lam e2) = Vfun V_rel (Tm.lam e1, Tm.lam e2) from

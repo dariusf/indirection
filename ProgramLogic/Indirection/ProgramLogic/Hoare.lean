@@ -291,16 +291,16 @@ theorem hoare_inv_alloc {e : Expr} {P : HPred M} {Q : Val → HPred M}
 
 theorem hoare_loeb_apply {A : Type} {Pf : A → HPred M} {ef : A → Expr}
     {Φ : A → Val → HPred M} (x : A) :
-    ⊢ {{(∀ₕ y. hoare (Pf y) (ef y) (Φ y) E) ∗ Pf x}} (ef x) {{v. Φ x v}} @ E :=
+    ⊢ {{(∀ₛ y, hoare (Pf y) (ef y) (Φ y) E) ∗ Pf x}} (ef x) {{v. Φ x v}} @ E :=
   hoare_of_wp
     (Entails.trans (sepConj_mono (HPred.all_elim x) entails_refl) (hoare_elim))
 
 /-- Löb induction -/
 theorem hoare_loeb {A : Type} {Pf : A → HPred M} {ef : A → Expr}
     {Φ : A → Val → HPred M}
-    (h : ∀ x, ⊢ {{(▷ (∀ₕ y. hoare (Pf y) (ef y) (Φ y) E)) ∗ Pf x}} (ef x) {{v. Φ x v}} @ E) :
+    (h : ∀ x, ⊢ {{(▷ (∀ₛ y, hoare (Pf y) (ef y) (Φ y) E)) ∗ Pf x}} (ef x) {{v. Φ x v}} @ E) :
     ∀ x, ⊢ {{Pf x}} (ef x) {{v. Φ x v}} @ E := by
-  have hT : ⊢ ∀ₕ y. hoare (Pf y) (ef y) (Φ y) E :=
+  have hT : ⊢ ∀ₛ y, hoare (Pf y) (ef y) (Φ y) E :=
     HPred.goedel_loeb (HPred.all_intro (fun x =>
       hoare_intro (loeb_ctx_boxed (HPred.all_intro
           (fun y => (HPred.all_elim y).trans persistent_hoare.intro))) (wand_intro_r

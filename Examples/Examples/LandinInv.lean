@@ -41,13 +41,13 @@ theorem myrecInv_load_spec {f : Val} {l ι : Loc} :
 theorem hoare_myrec {A : Type} (f : Val)
     (P : A → HPred M) (arg : A → Val) (Φ : A → Val → HPred M)
     (hf : ∀ g : Val,
-      ((∀ₕ y. hoare (P y) [e| ~g ~(arg y)] (Φ y) ⊤) : HPred M) ⊢
-        ∀ₕ y. hoare (P y) [e| ~f ~g ~(arg y)] (Φ y) ⊤) :
+      ((∀ₛ y, hoare (P y) [e| ~g ~(arg y)] (Φ y) ⊤) : HPred M) ⊢
+        ∀ₛ y, hoare (P y) [e| ~f ~g ~(arg y)] (Φ y) ⊤) :
     ∀ y, ⊢ {{P y}} [e| let h = ~(myrec f) in h ~(arg y)] {{v. Φ y v}} := by
   intro y
   rw [myrec]
   apply hoare_bind (R := fun w =>
-    (∀ₕ z. hoare (P z) [e| ~w ~(arg z)] (Φ z) ⊤) ∗ P y)
+    (∀ₛ z, hoare (P z) [e| ~w ~(arg z)] (Φ z) ⊤) ∗ P y)
   · apply hoare_bind
     · hoare_frame hoare_ref
       intro v; rfl
@@ -66,10 +66,10 @@ theorem hoare_myrec {A : Type} (f : Val)
     apply hoare_pure_sep_l; intro rfl
     grw [← hoare_pre (sepConj_mono HPred.later_intro entails_refl)]
     apply hoare_inv_alloc_l; intro ι
-    have habs : ((∀ₕ z. hoare (inv ι (myrecInv f l) ∗ P z)
+    have habs : ((∀ₛ z, hoare (inv ι (myrecInv f l) ∗ P z)
           [e| ~[v| fun x -> ~(myrecBody f l)] ~(arg z)] (Φ z) ⊤)
         ∗ inv ι (myrecInv f l) : HPred M) ⊢
-          ∀ₕ z. hoare (P z) [e| ~[v| fun x -> ~(myrecBody f l)] ~(arg z)] (Φ z) ⊤ := by
+          ∀ₛ z, hoare (P z) [e| ~[v| fun x -> ~(myrecBody f l)] ~(arg z)] (Φ z) ⊤ := by
       apply HPred.all_intro; intro z
       grw [← hoare_persistent_ctx ownInv_persistently]
       grw [HPred.all_elim z]
@@ -87,14 +87,14 @@ theorem hoare_myrec {A : Type} (f : Val)
       intro w; norm_subst
       apply hoare_pure_sep_l; intro rfl
       rw [sepConj_emp_r]
-      sl_perm ((∀ₕ z. hoare (inv ι (myrecInv f l) ∗ P z)
+      sl_perm ((∀ₛ z, hoare (inv ι (myrecInv f l) ∗ P z)
           [e| ~[v| fun x -> ~(myrecBody f l)] ~(arg z)] (Φ z) ⊤)
         ∗ inv ι (myrecInv f l)) ∗ P x
       grw [habs]
       grw [hf [v| fun x -> ~(myrecBody f l)]]
       exact hoare_loeb_apply x
     have hfam : (inv ι (myrecInv f l) : HPred M) ⊢
-        ∀ₕ z. hoare (P z) [e| ~[v| fun x -> ~(myrecBody f l)] ~(arg z)] (Φ z) ⊤ := by
+        ∀ₛ z, hoare (P z) [e| ~[v| fun x -> ~(myrecBody f l)] ~(arg z)] (Φ z) ⊤ := by
       apply HPred.all_intro; intro z
       grw [← hoare_persistent_ctx ownInv_persistently, ← hcall z]
       xsimpl
@@ -114,10 +114,10 @@ def facProg (n : ℕ) : Expr := [e| let h = ~(myrec Ffac) in h ~(n : ℤ)]
 
 theorem hoare_of_loeb {A : Type} {Pf : A → HPred M} {ef : A → Expr}
     {Φ : A → Val → HPred M} {P : HPred M} {e : Expr} {Q : Val → HPred M}
-    (h : ⊢ {{(∀ₕ y. hoare (Pf y) (ef y) (Φ y)) ∗ P}} e {{v. Q v}}) :
-    ((∀ₕ y. hoare (Pf y) (ef y) (Φ y)) : HPred M) ⊢ {{P}} e {{v. Q v}} := by
-  have hpers : ((∀ₕ y. hoare (Pf y) (ef y) (Φ y)) : HPred M) ⊢
-      □ (∀ₕ y. hoare (Pf y) (ef y) (Φ y)) :=
+    (h : ⊢ {{(∀ₛ y, hoare (Pf y) (ef y) (Φ y)) ∗ P}} e {{v. Q v}}) :
+    ((∀ₛ y, hoare (Pf y) (ef y) (Φ y)) : HPred M) ⊢ {{P}} e {{v. Q v}} := by
+  have hpers : ((∀ₛ y, hoare (Pf y) (ef y) (Φ y)) : HPred M) ⊢
+      □ (∀ₛ y, hoare (Pf y) (ef y) (Φ y)) :=
     HPred.all_intro (fun y => (HPred.all_elim y).trans persistent_hoare.intro)
   exact hoare_intro hpers (wand_intro_r (wp_of_hoare h))
 

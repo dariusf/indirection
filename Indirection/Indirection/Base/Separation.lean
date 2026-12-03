@@ -201,24 +201,24 @@ theorem sepConj_mono_r {P1 P2 Q2 : HPred M} (h : P2 ⊢ Q2) : P1 ∗ P2 ⊢ P1 �
 
 /-! ### Separating conjunction and existential -/
 
-theorem sepConj_ex_l {α : Sort u} {P : HPred M} {f : α → HPred M} : P ∗ (∃ₕ x. f x) = (∃ₕ x. P ∗ f x) :=
+theorem sepConj_ex_l {α : Sort u} {P : HPred M} {f : α → HPred M} : P ∗ (∃ₛ x, f x) = (∃ₛ x, P ∗ f x) :=
   HPred.ext fun _ =>
     ⟨fun ⟨x1, x2, heq, hx1, ⟨a, hx2⟩⟩ => ⟨a, x1, x2, heq, hx1, hx2⟩,
       fun ⟨a, x1, x2, heq, hx1, hx2⟩ => ⟨x1, x2, heq, hx1, ⟨a, hx2⟩⟩⟩
 
-theorem sepConj_ex_r {α : Sort u} {f : α → HPred M} {P : HPred M} : (∃ₕ x. f x) ∗ P = (∃ₕ x. f x ∗ P) :=
+theorem sepConj_ex_r {α : Sort u} {f : α → HPred M} {P : HPred M} : (∃ₛ x, f x) ∗ P = (∃ₛ x, f x ∗ P) :=
   HPred.ext fun _ =>
     ⟨fun ⟨x1, x2, heq, ⟨a, hx1⟩, hx2⟩ => ⟨a, x1, x2, heq, hx1, hx2⟩,
       fun ⟨a, x1, x2, heq, hx1, hx2⟩ => ⟨x1, x2, heq, ⟨a, hx1⟩, hx2⟩⟩
 
 theorem ex_sep_elim {α : Sort u} {f : α → HPred M} {P Q : HPred M}
-    (h : ∀ x, f x ∗ P ⊢ Q) : (∃ₕ x. f x) ∗ P ⊢ Q := by
+    (h : ∀ x, f x ∗ P ⊢ Q) : (∃ₛ x, f x) ∗ P ⊢ Q := by
   rw [sepConj_ex_r]
   exact HPred.ex_elim h
 
 /-! ### Separating conjunction and forall -/
 
-theorem sepConj_all_l {α : Type} {P : HPred M} {f : α → HPred M} : P ∗ (∀ₕ x. f x) ⊢ ∀ₕ x. P ∗ f x :=
+theorem sepConj_all_l {α : Type} {P : HPred M} {f : α → HPred M} : P ∗ (∀ₛ x, f x) ⊢ ∀ₛ x, P ∗ f x :=
   fun _ ⟨x1, x2, heq, hx1, hx2⟩ a => ⟨x1, x2, heq, hx1, hx2 a⟩
 
 /-! ### Separating conjunction and disjunction -/
@@ -599,9 +599,9 @@ theorem persistently_and {P Q : HPred M} : □ (P ∧ₕ Q) = (□ P ∧ₕ □ 
 
 theorem persistently_or {P Q : HPred M} : □ (P ∨ₕ Q) = (□ P ∨ₕ □ Q) := rfl
 
-theorem persistently_ex {α : Sort v} {f : α → HPred M} : □ (∃ₕ x. f x) = (∃ₕ x. □ f x) := rfl
+theorem persistently_ex {α : Sort v} {f : α → HPred M} : □ (∃ₛ x, f x) = (∃ₛ x, □ f x) := rfl
 
-theorem persistently_all {α : Type} {f : α → HPred M} : □ (∀ₕ x. f x) = (∀ₕ x. □ f x) := rfl
+theorem persistently_all {α : Type} {f : α → HPred M} : □ (∀ₛ x, f x) = (∀ₛ x, □ f x) := rfl
 
 theorem persistently_emp : (empSep : HPred M) ⊢ □ empSep := fun _ _ => trivial
 

@@ -40,11 +40,11 @@ theorem agree_later {P Q : HPred M} : (P ≡ₕ Q) ⊢ ((▷ P) ≡ₕ (▷ Q)) 
   fun _ h => agreeAt_later fun k1 hk => h k1 (Nat.le_of_lt hk)
 
 theorem agree_all {α : Type} {V W : α → HPred M} :
-    (∀ₕ a. (V a ≡ₕ W a)) ⊢ ((∀ₕ a. V a) ≡ₕ (∀ₕ a. W a)) :=
+    (∀ₛ a, (V a ≡ₕ W a)) ⊢ ((∀ₛ a, V a) ≡ₕ (∀ₛ a, W a)) :=
   fun _ h => agreeAt_all fun a => h a
 
 theorem agree_ex {α : Type} {V W : α → HPred M} :
-    (∀ₕ a. (V a ≡ₕ W a)) ⊢ ((HPred.ex V) ≡ₕ (HPred.ex W)) :=
+    (∀ₛ a, (V a ≡ₕ W a)) ⊢ ((HPred.ex V) ≡ₕ (HPred.ex W)) :=
   fun _ h => agreeAt_ex fun a => h a
 
 theorem agree_persistent {P Q : HPred M} : (P ≡ₕ Q) = □ (P ≡ₕ Q) := rfl

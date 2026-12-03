@@ -32,7 +32,7 @@ theorem agreeAt_or {n : Nat} {P1 P2 Q1 Q2 : HPred M}
 
 theorem agreeAt_all {α : Type} {n : Nat} {f g : α → HPred M}
     (h : ∀ a, AgreeAt n (f a) (g a)) :
-    AgreeAt n (∀ₕ a. f a) (∀ₕ a. g a) :=
+    AgreeAt n (∀ₛ a, f a) (∀ₛ a, g a) :=
   fun k hk => forall_congr' (fun a => h a k hk)
 
 theorem agreeAt_ex {α : Type} {n : Nat} {f g : α → HPred M}

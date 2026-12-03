@@ -12,13 +12,13 @@ namespace LogRel
 
 variable {M : Type → Type} [∀ P, RA (M P)] [RAFunctor M] [InG M TieF]
 
-def G_rel {n} (γ1 γ2 : Idx n → CTm) : HPred M := ∀ₕ x. V_rel (γ1 x, γ2 x)
+def G_rel {n} (γ1 γ2 : Idx n → CTm) : HPred M := ∀ₛ x, V_rel (γ1 x, γ2 x)
 
 def E_rel_o {n} (e1 e2 : Tm n) : HPred M :=
-  ∀ₕ γ1 γ2. (G_rel γ1 γ2 -∗ E_rel (subst γ1 e1) (subst γ2 e2))
+  ∀ₛ γ1 γ2, (G_rel γ1 γ2 -∗ E_rel (subst γ1 e1) (subst γ2 e2))
 
 def V_rel_o {n} (v1 v2 : Tm n) : HPred M :=
-  ∀ₕ γ1 γ2. (G_rel γ1 γ2 -∗ V_rel (subst γ1 v1, subst γ2 v2))
+  ∀ₛ γ1 γ2, (G_rel γ1 γ2 -∗ V_rel (subst γ1 v1, subst γ2 v2))
 
 omit [InG M TieF] in
 theorem valid_sep {P Q : HPred M} (h1 : Trueₕ ⊢ P) (h2 : Trueₕ ⊢ Q) : Trueₕ ⊢ (P ∗ Q) :=

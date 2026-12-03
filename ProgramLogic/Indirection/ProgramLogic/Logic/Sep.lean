@@ -21,21 +21,6 @@ universe u v
 
 notation:max "emp" => empSep
 
-syntax:max (name := sepExists) "∃ₛ " Lean.explicitBinders ", " term : term
-
-macro_rules
-  | `(sepExists| ∃ₛ $xs:explicitBinders, $b:term) =>
-      Lean.expandExplicitBinders ``HPred.ex xs b
-
-@[app_unexpander HPred.ex] meta def unexpandEx : Lean.PrettyPrinter.Unexpander
-  | `($(_) fun $x:ident => ∃ₛ $ys:binderIdent*, $body) =>
-      `(∃ₛ $x:ident $ys*, $body)
-  | `($(_) fun $x:ident => $body) => `(∃ₛ $x:ident, $body)
-  | `($(_) fun ($x:ident : $_) => ∃ₛ $ys:binderIdent*, $body) =>
-      `(∃ₛ $x:ident $ys*, $body)
-  | `($(_) fun ($x:ident : $_) => $body) => `(∃ₛ $x:ident, $body)
-  | _ => throw ()
-
 section
 variable {M : Type → Type} [∀ P, URA (M P)] [RAFunctor M]
 

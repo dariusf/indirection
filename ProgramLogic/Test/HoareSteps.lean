@@ -83,7 +83,7 @@ example {l l2 ι : Loc} {v w : Val} :
 /-! ## Recursive calls -/
 
 example {A : Type} {Pf : A → HPred M} {ef : A → Expr} {Φ : A → Val → HPred M} (x : A) :
-    ⊢ {{(∀ₕ y. hoare (Pf y) (ef y) (Φ y)) ∗ Pf x}} (ef x) {{v. Φ x v}} := by
+    ⊢ {{(∀ₛ y, hoare (Pf y) (ef y) (Φ y)) ∗ Pf x}} (ef x) {{v. Φ x v}} := by
   exact hoare_loeb_apply x
 
 /-! ## `hoare_step` -/

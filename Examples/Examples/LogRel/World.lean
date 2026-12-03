@@ -63,7 +63,7 @@ theorem tiedIn_func {T : RAMap Loc (Ag Loc)} {l1 l2 l2' : Loc}
   exact Ag_mk_inj h2
 
 def cellsOf (R : CTm × CTm → HPred M) (T : RAMap Loc (Ag Loc)) (h1 h2 : Heap) : HPred M :=
-  ∀ₕ l1 l2 v1 v2.
+  ∀ₛ l1 l2 v1 v2,
     (prop (tiedIn T l1 l2 ∧ liveVal h1 l1 v1 ∧ liveVal h2 l2 v2) →ₕ ▷ (R (v1, v2)))
 
 omit [InG M TieF] in

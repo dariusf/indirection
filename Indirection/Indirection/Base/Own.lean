@@ -147,7 +147,7 @@ The update may be nondeterministic. `X` is the set of outcomes. `f` maps each to
 theorem Own_bupd {a : ∀ n, M (RawPredAt M n)} {ha : Coherent a} {X : Type}
     {f : X → ∀ n, M (RawPredAt M n)} (hf : ∀ x, Coherent (f x))
     (hupd : ∀ n, a n ~~> (fun y => ∃ x, y = f x n)) :
-    Own a ha ⊢ |==> (∃ₕ x. Own (f x) (hf x)) := by
+    Own a ha ⊢ |==> (∃ₛ x, Own (f x) (hf x)) := by
   intro k hk
   apply bupd.intro
   intro k' hnec xf hvalid

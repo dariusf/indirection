@@ -512,25 +512,39 @@ def HPred.all {α : Sort u} (f : α → HPred M) : HPred M :=
   ⟨fun k => ∀ x, f x k,
     fun _ _ h hfut b => hpred_mono (f b) hfut (h b)⟩
 
-syntax:30 "∀ₕ " ident+ ". " term:30 : term
-macro_rules
-  | `(∀ₕ $x:ident . $f) => `(HPred.all (fun $x => $f))
-  | `(∀ₕ $x:ident $xs:ident $xss:ident* . $f) => `(HPred.all (fun $x => ∀ₕ $xs $xss* . $f))
+syntax:lead (name := sepForall) "∀ₛ " Lean.explicitBinders ", " term : term
 
-@[app_unexpander HPred.all]
-meta def unexpandHPredAll : Lean.PrettyPrinter.Unexpander
-  | `($_ fun $x:ident => ∀ₕ $xs:ident* . $b) => `(∀ₕ $x $xs* . $b)
-  | `($_ fun $x:ident => $b) => `(∀ₕ $x . $b)
+macro_rules
+  | `(sepForall| ∀ₛ $xs:explicitBinders, $b:term) =>
+      Lean.expandExplicitBinders ``HPred.all xs b
+
+@[app_unexpander HPred.all] meta def unexpandAll : Lean.PrettyPrinter.Unexpander
+  | `($(_) fun $x:ident => ∀ₛ $ys:binderIdent*, $body) =>
+      `(∀ₛ $x:ident $ys*, $body)
+  | `($(_) fun $x:ident => $body) => `(∀ₛ $x:ident, $body)
+  | `($(_) fun ($x:ident : $_) => ∀ₛ $ys:binderIdent*, $body) =>
+      `(∀ₛ $x:ident $ys*, $body)
+  | `($(_) fun ($x:ident : $_) => $body) => `(∀ₛ $x:ident, $body)
   | _ => throw ()
 
 def HPred.ex {α : Sort u} (f : α → HPred M) : HPred M :=
   ⟨fun k => ∃ x, f x k,
     fun _ _ ⟨b, hb⟩ hfut => ⟨b, hpred_mono (f b) hfut hb⟩⟩
 
-syntax:30 "∃ₕ " ident+ ". " term:30 : term
+syntax:lead (name := sepExists) "∃ₛ " Lean.explicitBinders ", " term : term
+
 macro_rules
-  | `(∃ₕ $x:ident . $f) => `(HPred.ex (fun $x => $f))
-  | `(∃ₕ $x:ident $xs:ident $xss:ident* . $f) => `(HPred.ex (fun $x => ∃ₕ $xs $xss* . $f))
+  | `(sepExists| ∃ₛ $xs:explicitBinders, $b:term) =>
+      Lean.expandExplicitBinders ``HPred.ex xs b
+
+@[app_unexpander HPred.ex] meta def unexpandEx : Lean.PrettyPrinter.Unexpander
+  | `($(_) fun $x:ident => ∃ₛ $ys:binderIdent*, $body) =>
+      `(∃ₛ $x:ident $ys*, $body)
+  | `($(_) fun $x:ident => $body) => `(∃ₛ $x:ident, $body)
+  | `($(_) fun ($x:ident : $_) => ∃ₛ $ys:binderIdent*, $body) =>
+      `(∃ₛ $x:ident $ys*, $body)
+  | `($(_) fun ($x:ident : $_) => $body) => `(∃ₛ $x:ident, $body)
+  | _ => throw ()
 
 /-! ### Introduction and elimination rules -/
 
@@ -637,32 +651,32 @@ theorem impl_mono_r {P1 P2 Q2 : HPred M}
 
 theorem all_intro {α : Type} {P : HPred M} {f : α → HPred M}
     (h : ∀ x, P ⊢ f x) :
-    P ⊢ ∀ₕ x. f x :=
+    P ⊢ ∀ₛ x, f x :=
   fun k hk x => h x k hk
 
 theorem all_elim {α : Type} {f : α → HPred M} (x : α) :
-    ∀ₕ x. f x ⊢ f x :=
+    (∀ₛ x, f x) ⊢ f x :=
   fun _ hk => hk x
 
 theorem all_mono {α : Type} {f g : α → HPred M}
     (h : ∀ x, f x ⊢ g x) :
-    ∀ₕ x. f x ⊢ ∀ₕ x. g x :=
+    (∀ₛ x, f x) ⊢ ∀ₛ x, g x :=
   fun k hk x => h x k (hk x)
 
 /-! #### Existential -/
 
 theorem ex_intro {α : Sort v} {f : α → HPred M} (x : α) :
-    f x ⊢ ∃ₕ x. f x :=
+    f x ⊢ ∃ₛ x, f x :=
   fun _ hk => ⟨x, hk⟩
 
 theorem ex_elim {α : Sort v} {f : α → HPred M} {Q : HPred M}
     (h : ∀ x, f x ⊢ Q) :
-    ∃ₕ x. f x ⊢ Q :=
+    (∃ₛ x, f x) ⊢ Q :=
   fun k hk => hk.elim fun x => h x k
 
 theorem ex_mono {α : Sort v} {f g : α → HPred M}
     (h : ∀ x, f x ⊢ g x) :
-    ∃ₕ x. f x ⊢ ∃ₕ x. g x :=
+    (∃ₛ x, f x) ⊢ ∃ₛ x, g x :=
   fun k hk => hk.elim fun x hk => ⟨x, h x k hk⟩
 
 /-! #### Later -/
@@ -697,14 +711,14 @@ theorem later_or {P Q : HPred M} : ▷ (P ∨ₕ Q) = (▷ P ∨ₕ ▷ Q) := by
   · intro hk k' h_later
     exact hk.imp (fun hk => hk k' h_later) (fun hk => hk k' h_later)
 
-theorem later_all {α : Type} {f : α → HPred M} : ▷ (∀ₕ x. f x) = (∀ₕ x. ▷ f x) := by
+theorem later_all {α : Type} {f : α → HPred M} : ▷ (∀ₛ x, f x) = (∀ₛ x, ▷ f x) := by
   apply HPred.ext; intro k
   constructor
   · intro hk x k' h_later; exact hk k' h_later x
   · intro hk k' h_later x; exact hk x k' h_later
 
 theorem later_ex {α : Type} [Inhabited α] {f : α → HPred M} :
-    ▷ (∃ₕ x. f x) = (∃ₕ x. ▷ f x) := by
+    ▷ (∃ₛ x, f x) = (∃ₛ x, ▷ f x) := by
   apply HPred.ext; intro k
   constructor
   · intro hk
@@ -851,14 +865,14 @@ instance timeless_or {P1 P2 : HPred M} [Timeless P1] [Timeless P2] :
       exact HPred.or_mono (later_timeless P1) (later_timeless P2)⟩
 
 instance timeless_ex {α : Type} [Inhabited α] {f : α → HPred M} [∀ x, Timeless (f x)] :
-    Timeless (∃ₕ x. f x) := by
+    Timeless (∃ₛ x, f x) := by
   refine ⟨?_⟩
   rw [HPred.later_ex]
   rintro k ⟨x, hk⟩
   exact HPred.except0_mono (HPred.ex_intro x) k (later_timeless (f x) k hk)
 
 instance timeless_all {α : Type} {f : α → HPred M} [∀ x, Timeless (f x)] :
-    Timeless (∀ₕ x. f x) := by
+    Timeless (∀ₛ x, f x) := by
   refine ⟨?_⟩
   rw [HPred.later_all]
   intro k hk

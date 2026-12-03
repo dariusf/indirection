@@ -43,7 +43,7 @@ theorem forkWPs_mono {W1 W2 : Mask → Expr → (Val → HPred M) → HPred M}
 
 /-- The preservation half of the wp step case -/
 def stepPreserve (e : Expr) (σ : State) (K : Expr → State → List Expr → HPred M) : HPred M :=
-  ∀ₕ e' σ' fs. ((prop (step e σ e' σ' fs)) →ₕ |==> (▷ (bupd0 (K e' σ' fs))))
+  ∀ₛ e' σ' fs, ((prop (step e σ e' σ' fs)) →ₕ |==> (▷ (bupd0 (K e' σ' fs))))
 
 theorem stepPreserve_mono {e : Expr} {σ : State} {K1 K2 : Expr → State → List Expr → HPred M}
     (h : ∀ e' σ' fs, step e σ e' σ' fs → K1 e' σ' fs ⊢ bupd0 (K2 e' σ' fs)) :
@@ -116,7 +116,7 @@ def stepPost (W : Mask → Expr → (Val → HPred M) → HPred M) (E : Mask) (�
 * `Φ`: postcondition -/
 def wpPre (s : Bool) (W : Mask → Expr → (Val → HPred M) → HPred M)
     (E : Mask) (e : Expr) (Φ : Val → HPred M) : HPred M :=
-  ∀ₕ σ. (stInterp σ ∗ wsat ∗ ownEn E) -∗ bupd0 (match toVal e with
+  ∀ₛ σ, (stInterp σ ∗ wsat ∗ ownEn E) -∗ bupd0 (match toVal e with
     | some v => (stInterp σ ∗ wsat ∗ ownEn E) ∗ Φ v
     | none =>
         ((prop (s = false ∨ reducible e σ)) ∨ₕ ▷ Falseₕ) ∧ₕ stepPreserve e σ (stepPost W E Φ))
@@ -156,7 +156,7 @@ theorem wp_unfold {e : Expr} {Φ : Val → HPred M} :
 
 theorem wp_unfold_val {v : Val} {Φ : Val → HPred M} :
     wp s E (ofVal (Expr := Expr) v) Φ
-      = (∀ₕ σ. (stInterp (State := State) σ ∗ wsat ∗ ownEn E) -∗
+      = (∀ₛ σ, (stInterp (State := State) σ ∗ wsat ∗ ownEn E) -∗
           bupd0 ((stInterp σ ∗ wsat ∗ ownEn E) ∗ Φ v)) := by
   rw [wp_unfold]
   simp only [wpPre, toVal_ofVal]
@@ -164,7 +164,7 @@ theorem wp_unfold_val {v : Val} {Φ : Val → HPred M} :
 theorem wp_unfold_nonval {e : Expr} {Φ : Val → HPred M}
     (hnv : toVal e = none) :
     wp s E e Φ =
-      (∀ₕ σ. (stInterp σ ∗ wsat ∗ ownEn E) -∗ bupd0
+      (∀ₛ σ, (stInterp σ ∗ wsat ∗ ownEn E) -∗ bupd0
         (((prop (s = false ∨ reducible e σ)) ∨ₕ ▷ Falseₕ) ∧ₕ
           stepPreserve e σ (stepPost (wp s) E Φ))) := by
   rw [wp_unfold]
@@ -384,7 +384,7 @@ theorem wp_stuck_weaken {e : Expr} {Φ : Val → HPred M} :
 theorem wp_strong_mono {s1 s2 : Bool} {e : Expr} {Φ Ψ : Val → HPred M}
     (hs : s1 = false → s2 = false)
     (hE : ∀ ι, ι ∈ E1 → ι ∈ E2) :
-    ((∀ₕ v. (Φ v -∗ |={E2}=> (Ψ v))) ∗ wp s1 E1 e Φ) ⊢ wp s2 E2 e Ψ := by
+    ((∀ₛ v, (Φ v -∗ |={E2}=> (Ψ v))) ∗ wp s1 E1 e Φ) ⊢ wp s2 E2 e Ψ := by
   have hstuck : ∀ {Φ1 : Val → HPred M}, wp s1 E2 e Φ1 ⊢ wp s2 E2 e Φ1 := by
     intro Φ1
     cases s1 <;> cases s2

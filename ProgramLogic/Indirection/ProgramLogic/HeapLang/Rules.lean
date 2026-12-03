@@ -204,7 +204,7 @@ theorem hoare_rec_later {P Q : HPred M} {f x : Binder} {body : Expr} {v : Val}
 
 theorem hoare_fix {A : Type} {Pf : A → HPred M} {arg : A → Val} {Φ : A → Val → HPred M}
     {f y : Binder} {body : Expr}
-    (h : ∀ x, ⊢ {{(∀ₕ z. hoare (Pf z) (.app (.val (.recv f y body)) (.val (arg z))) (Φ z) E) ∗
+    (h : ∀ x, ⊢ {{(∀ₛ z, hoare (Pf z) (.app (.val (.recv f y body)) (.val (arg z))) (Φ z) E) ∗
         Pf x}}
       (recUnfold f y body (arg x)) {{v. Φ x v}} @ E) :
     ∀ x, ⊢ {{Pf x}} (.app (.val (.recv f y body)) (.val (arg x))) {{v. Φ x v}} @ E := by
