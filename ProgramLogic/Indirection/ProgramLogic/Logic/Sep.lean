@@ -1,6 +1,7 @@
 module
 
 public import Indirection.Base.Agree
+public import Indirection.ProgramLogic.Logic.Notation
 import Sep.SepLogic
 import Sep.Xsimpl.Core
 import Sep.GrwSepLogic

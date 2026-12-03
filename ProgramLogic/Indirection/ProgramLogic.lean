@@ -29,6 +29,7 @@ import Indirection.ProgramLogic.HeapLang.Rules
 import Indirection.ProgramLogic.Adequacy
 import Indirection.ProgramLogic.HeapLang.Adequacy
 import Indirection.ProgramLogic.Logic.Sep
+import Indirection.ProgramLogic.Logic.Notation
 import Indirection.ProgramLogic.HeapLang.Notation
 import Indirection.ProgramLogic.HeapLang.Tactics
 import Indirection.ProgramLogic.Logic.GhostMask

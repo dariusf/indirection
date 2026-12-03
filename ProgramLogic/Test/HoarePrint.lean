@@ -61,7 +61,7 @@ h : False
 -/
 #guard_msgs in
 example (h : False) :
-    (emp : HPred M) ⊢ {{P}} e {{v. Q v}} := by
+    ⊢ {{P}} e {{v. Q v}} := by
   trace_state
   exact h.elim
 
@@ -101,8 +101,7 @@ h : False
 -/
 #guard_msgs in
 example (h : False) :
-    (emp : HPred M) ⊢
-    {{P ∗ P ∗ P ∗ P ∗ P ∗ P ∗ P ∗ P ∗ P ∗ P ∗ P ∗ P ∗ P ∗ P ∗ P ∗ P ∗ P ∗ P ∗ P ∗
+    ⊢ {{P ∗ P ∗ P ∗ P ∗ P ∗ P ∗ P ∗ P ∗ P ∗ P ∗ P ∗ P ∗ P ∗ P ∗ P ∗ P ∗ P ∗ P ∗ P ∗
       P ∗ P ∗ P ∗ P ∗ P ∗ P ∗ P ∗ P ∗ P ∗ P}} e
     {{v. Q v ∗ Q v ∗ Q v ∗ Q v ∗ Q v ∗ Q v ∗ Q v ∗ Q v ∗ Q v ∗ Q v ∗ Q v ∗ Q v ∗
       Q v ∗ Q v ∗ Q v ∗ Q v ∗ Q v ∗ Q v}} := by
@@ -124,7 +123,7 @@ h : False
 -/
 #guard_msgs in
 example (h : False) :
-    (emp : HPred M) ⊢ hoare P e Q := by
+    ⊢ hoare P e Q := by
   trace_state
   exact h.elim
 
@@ -142,7 +141,7 @@ h : False
 -/
 #guard_msgs in
 example (h : False) :
-    (emp : HPred M) ⊢ {{P}} e {{v. Q v}} := by
+    ⊢ {{P}} e {{v. Q v}} := by
   trace_state
   exact h.elim
 
