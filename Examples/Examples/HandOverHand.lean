@@ -1,5 +1,6 @@
 import Indirection.ProgramLogic.HeapLang.Rules
 import Indirection.ProgramLogic.HeapLang.Tactics
+import Examples.More.HoareProto
 
 set_option pp.fieldNotation false
 
@@ -15,10 +16,9 @@ variable {M : Type → Type} [∀ P, RA (M P)] [StdRA M]
 def newLock : Val :=
   [v| fun _ -> ref 0]
 
--- if value is 0, set it to 1
 def acquire : Val := [v|
   rec acquire l ->
-    let b = CAS(l, 0, 1) in
+    let b = CAS(l, 0, 1) in -- if value is 0, set it to 1
     ifz b then ()
     else acquire l ]
 
@@ -47,60 +47,65 @@ theorem newLock_spec {R : HPred M} :
     ⊢ {{R}} [e| ~newLock ()] {{v. ∃ₛ l, ⌜v = .loc l⌝ ∗ isLock l R}} := by
   unfold newLock
   hoare_step
-  hoare_frame_fupd hoare_ref
-  -- allocate invariant and prove final entailment
-  intro l
-  xsimpl
-  grw [isLock_alloc]; apply fupd_mono
+  hoare_step
+  hoare_upd isLock_alloc
+  -- hoare_step
+  grw [← fupd_intro]
   xsimpl
 
 theorem acquire_cas_spec {l : Loc} {R : HPred M} :
-    ⊢ {{isLock l R}} [e| CAS(~l, 0, 1)] {{w. (⌜w = .int 0⌝ ∗ ▷ R) ∨ₕ ⌜w = .int 1⌝}} := by
+    ⊢ {{isLock l R}}
+        [e| CAS(~l, 0, 1)]
+      {{w. (⌜w = .int 0⌝ ∗ ▷ R) ∨ₕ ⌜w = .int 1⌝}} := by
   unfold isLock
-  apply hoare_ex; intro ι
-  grw [← hoare_inv_open (Mask.mem_top _)]
-  rw [lockInv, HPred.later_or]
-  apply hoare_or
-  · rw [later_sepConj]
-    grw [← hoare_pre_later_l]
-    hoare_frame hoare_cas; intro w
-    rw [casRes_succ, casNew_succ]
-    grw [← HPred.or_intro_r, ← HPred.or_intro_l, ← HPred.later_intro (P := l ↦ᵥ _)]
+  hoare_norm with ι
+  hoare_inv ι
+  nth_rw 1 [lockInv]
+  hoare_cases
+  . hoare_step
+    grw [← fupd_intro]
+    nth_rw 2 [lockInv]
+    grw [← HPred.or_intro_r, ← HPred.or_intro_l, ← HPred.later_intro]
     xsimpl
-  · grw [← hoare_pre_later]
-    hoare_frame hoare_cas; intro w
-    rw [casRes_fail (by simp), casNew_fail (by simp)]
-    grw [← HPred.or_intro_r, ← HPred.or_intro_r, ← HPred.later_intro]
+  . hoare_step
+    grw [← fupd_intro]
+    nth_rw 2 [lockInv]
+    grw [← HPred.or_intro_r, ← HPred.or_intro_r]
     xsimpl
 
 theorem acquire_spec {l : Loc} {R : HPred M} :
     ⊢ {{isLock l R}} [e| ~acquire ~l] {{_v. R}} := by
-  unfold acquire
-  apply hoare_fix (Pf := fun _ : Unit => isLock l R) (arg := fun _ => .loc l) (Φ := fun _ _ => R) (x := ())
-  intro _
-  norm_subst
-  -- hoare_frame acquire_cas_spec
-  nth_grw 2 [isLock_dup]
-  apply hoare_bind
-  · hoare_frame acquire_cas_spec
-    intro v; rfl
-  intro w; norm_subst
-
-
-
-
-  -- hoare_step
-
-
-  -- simp
-  -- hoare_step
-
-  -- hoare_step
-  sorry
+  hoare_loeb
+  hoare_step
+  grw [isLock_dup]
+  hoare_step acquire_cas_spec
+  hoare_cases
+  . hoare_step
+    hoare_step
+    hoare_step
+    grw [← fupd_intro]
+    xsimpl
+  . hoare_step
+    hoare_step
+    hoare_step
+    grw [← fupd_intro]
+    xsimpl
 
 theorem release_spec {l : Loc} {R : HPred M} :
     ⊢ {{isLock l R ∗ R}} [e| ~release ~l] {{_v. emp}} := by
-  sorry
+  hoare_step
+  unfold isLock
+  hoare_norm with ι
+  hoare_inv ι
+  unfold lockInv
+  grw [← HPred.or_intro_l]
+  hoare_cases
+  . hoare_step
+    grw [← fupd_intro]
+    xsimpl
+  . hoare_step
+    grw [← fupd_intro]
+    xsimpl
 
 structure Node where
   value : ℤ
@@ -135,8 +140,9 @@ def insert : Val :=
         ~release (snd (snd n));
         insert m x]
 
-def add : Val :=
-  [v| fun head x -> ~acquire (snd (snd head)); ~insert head x]
+def add : Val := [v|
+  fun head x -> ~acquire (snd (snd head)); ~insert head x
+]
 
 def nodeInvF (R : Node → HPred M) (n : Node) : HPred M :=
   n.next ↦ᵥ [v| inl ()] ∨ₕ
