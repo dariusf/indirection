@@ -1,4 +1,4 @@
-.PHONY: build all
+.PHONY: build all tutorial serve-tutorial
 
 build:
 	cd Indirection && lake build
@@ -8,3 +8,7 @@ build:
 all:
 	cd ProgramLogic && lake exe cache get
 	$(MAKE) build
+
+tutorial:
+	cd Examples && lake build :literateHtml
+	cd Examples && lake exe verso-serve .lake/build/literate-html

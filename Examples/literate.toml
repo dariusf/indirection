@@ -1,0 +1,16 @@
+landing_page = "Examples.TacticsTutorial"
+
+[[targets]]
+module = "Examples.TacticsTutorial"
+
+[metadata]
+title = "Tactics for program proofs"
+
+[theme]
+code_keyword_color = "#8250df"
+code_const_color = "#0550ae"
+
+[theme.dark]
+code_color = "#e0e0e0"
+code_keyword_color = "#d2a8ff"
+code_const_color = "#79c0ff"
