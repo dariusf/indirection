@@ -692,11 +692,11 @@ def stepTriple (spec? : Option Term) (unfoldRec : Bool) (log : MessageData → T
     TacticM Unit :=
   withMainContext do
   let g ← getMainGoal
-  let some v ← view? g | throwError "hoare_step: the goal is not a triple"
+  let some v ← view? g | throwError "hoare_step: goal is not a triple"
   let e ← whnfR v.prog
   if e.isAppOf ``Indirection.Lang.Expr.val then
     evalTactic (← `(tactic| apply hoare_val_upd))
-    log m!"hoare_step: the program is a value; the postcondition remains"
+    log m!"hoare_step: value"
     return
   let (frames, head, redex) ← focus e
   let depths := List.range (frames.length + 1)
@@ -773,7 +773,7 @@ def stepUpd (log : MessageData → TacticM Unit) : TacticM Unit := withMainConte
     log m!"hoare_step: closed the invariant and resumed the program"
   else
     evalTactic (← `(tactic| apply upd_intro))
-    log m!"hoare_step: dropped the update"
+    log m!"hoare_step: dropped update"
 
 def step (spec? : Option Term) (names : List Ident) (verbose : Bool)
     (unfoldRec : Bool := true) : TacticM Unit := do

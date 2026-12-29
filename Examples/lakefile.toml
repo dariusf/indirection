@@ -11,6 +11,11 @@ path = "../ProgramLogic"
 name = "Autosubst2"
 git = "https://github.com/dariusf/autosubst2"
 
+[[require]]
+name = "verso"
+git = "https://github.com/leanprover/verso.git"
+rev = "v4.35.0"
+
 [[lean_lib]]
 name = "Examples"
 globs = ["Examples.+"]
