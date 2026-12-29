@@ -1,4 +1,5 @@
-import Indirection.ProgramLogic.HeapLang.Rules
+import Indirection.ProgramLogic.HeapLang.Lang
+import Indirection.ProgramLogic.Heap
 import Indirection.ProgramLogic.ML.Notation
 import Indirection.ProgramLogic.HoareDisplay
 

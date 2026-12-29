@@ -1,4 +1,4 @@
-import Indirection.ProgramLogic.HeapLang.Notation
+import Indirection.ProgramLogic.HeapLang.Rules
 import Indirection.ProgramLogic.HeapLang.PureStep
 import Sep.FrameInference
 
