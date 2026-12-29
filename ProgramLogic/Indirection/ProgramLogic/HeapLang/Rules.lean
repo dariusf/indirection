@@ -19,7 +19,7 @@ macro_rules
   | `({{ $P }} $e {{ $v . $Q }} @ $E) =>
     `(Wp.hoare (Expr := Expr) (Val := Val) (State := PHeap) (Ctx := Frame) $P $e (fun $v => $Q) $E)
 
-export Wp (hoare_inv_alloc_l hoare_inv_alloc hoare_intro persistent_hoare hoare_elim hoare_persistent_ctx hoare_of_wp wp_of_hoare hoare_conseq hoare_frame hoare_pre hoare_post hoare_pre_except0 hoare_pre_later hoare_pre_strip_l hoare_pre_later_l hoare_ramified hoare_pre_bupd hoare_ex hoare_false hoare_absurd hoare_or hoare_pure_sep_l hoare_inv_open_l hoare_inv_open hoare_loeb_apply hoare_loeb hoare_pure_later hoare_step_fupd hoare_frame_step hoare_pure_step)
+export Wp (hoare_inv_alloc_l hoare_inv_alloc hoare_intro persistent_hoare hoare_elim hoare_persistent_ctx hoare_of_wp wp_of_hoare hoare_conseq hoare_frame hoare_pre hoare_post hoare_pre_except0 hoare_pre_later hoare_pre_strip_l hoare_pre_later_l hoare_ramified hoare_ramified_fupd hoare_pre_bupd hoare_post_fupd hoare_ex hoare_false hoare_absurd hoare_or hoare_pure_sep_l hoare_inv_open_l hoare_inv_open hoare_loeb_apply hoare_loeb hoare_pure_later hoare_step_fupd hoare_frame_step hoare_pure_step)
 
 theorem hoare_bind_ctx {P : HPred M} {e : Expr} {F : Frame}
     {R : Val → HPred M} {Q : Val → HPred M}

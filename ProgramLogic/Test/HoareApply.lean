@@ -80,6 +80,24 @@ example {l l2 ι : Loc} {v w : Val} :
   grw [← HPred.later_intro]
   xsimpl
 
+/-! ## Updates in the postcondition -/
+
+example {l1 l2 : Loc} {v w : Val} :
+    ⊢ {{l1 ↦ᵥ v ∗ l2 ↦ᵥ w}} [e| !~l1] {{_r. l1 ↦ᵥ v ∗ l2 ↦ᵥ w}} := by
+  hoare_frame_fupd hoare_load; intro r
+  grw [← fupd_intro]
+  xsimpl
+
+example :
+    ⊢ {{(emp : HPred M)}} [e| ref 0]
+      {{r. ∃ₛ l, ⌜r = .loc l⌝ ∗ ∃ₛ ι, inv ι (l ↦ᵥ (0 : ℤ))}} := by
+  hoare_frame_fupd hoare_ref; intro r
+  apply ex_sep_elim; intro l
+  grw [← HPred.ex_intro l]
+  rw [sepConj_assoc]; apply sepConj_pure_elim_l; intro hr
+  grw [← sepConj_pure_intro_l hr entails_refl, ← ownInv_alloc, ← HPred.later_intro]
+  xsimpl
+
 end HoareApplyTest
 
 end

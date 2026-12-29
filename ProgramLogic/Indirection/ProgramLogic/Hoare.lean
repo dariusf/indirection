@@ -153,12 +153,26 @@ theorem hoare_post {P : HPred M} {e : Expr} {Q1 Q2 : Val → HPred M}
     hoare P e Q1 E ⊢ hoare P e Q2 E :=
   hoare_conseq entails_refl hQ
 
-/-- For doing basic updats in the precondition -/
+/-- Ghost state updates in the precondition -/
 theorem hoare_pre_bupd {P P' : HPred M} {e : Expr} {Q : Val → HPred M}
     (hP : P ⊢ |==> P')
     (h : ⊢ hoare P' e Q E) :
     ⊢ hoare P e Q E :=
   h.trans (hoare_fupd_conseq (hP.trans bupd_fupd) (fun _ => fupd_intro))
+
+/-- Ghost state updates in the postcondition -/
+theorem hoare_post_fupd {P : HPred M} {e : Expr} {Q1 Q2 : Val → HPred M}
+    (hQ : ∀ v, Q1 v ⊢ |={E}=> (Q2 v)) :
+    hoare P e Q1 E ⊢ hoare P e Q2 E :=
+  hoare_fupd_conseq fupd_intro hQ
+
+theorem hoare_ramified_fupd {X P1 P2 : HPred M} {e : Expr} {Q1 Q2 : Val → HPred M}
+    {R : HPred M}
+    (spec : X ⊢ hoare P1 e Q1 E)
+    (hpre : P2 ⊢ P1 ∗ R)
+    (hpost : ∀ v, (Q1 v ∗ R) ⊢ |={E}=> (Q2 v)) :
+    X ⊢ hoare P2 e Q2 E :=
+  (hoare_ramified spec hpre (fun _ => entails_refl)).trans (hoare_post_fupd hpost)
 
 theorem hoare_ex {B : Type} {Φ : B → HPred M} {e : Expr} {Q : Val → HPred M}
     (h : ∀ b, ⊢ hoare (Φ b) e Q E) :

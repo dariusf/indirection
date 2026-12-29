@@ -44,10 +44,8 @@ namespace HoareApply
 open Lean Meta Elab Tactic
 open Sep.Xsimpl
 
-/-- `hoare_frame spec` applies the triple `spec` to a triple goal whose
-precondition holds more than `spec` needs, inferring the frame. e.g. `hoare_frame hoare_load`. -/
-elab "hoare_frame " s:term : tactic => withMainContext do
-  evalTactic (← `(tactic| apply Wp.hoare_ramified))
+private def frameWith (rule : Ident) (s : Term) : TacticM Unit := withMainContext do
+  evalTactic (← `(tactic| apply $rule))
   let gs0 ← getUnsolvedGoals
   let isSpec (g : MVarId) : TacticM Bool := do
     let ty ← instantiateMVars (← g.getType)
@@ -71,6 +69,14 @@ elab "hoare_frame " s:term : tactic => withMainContext do
   unless left.isEmpty do
     throwError "hoare_frame: frame inference left {left.length} goal(s)"
   setGoals (← others.filterM (fun g => return !(← g.isAssigned)))
+
+/-- `hoare_frame spec` applies the triple `spec` to a triple goal whose
+precondition holds more than `spec` needs, inferring the frame. e.g. `hoare_frame hoare_load`. -/
+elab "hoare_frame " s:term : tactic =>
+  frameWith (mkIdent ``Indirection.Wp.hoare_ramified) s
+
+elab "hoare_frame_fupd " s:term : tactic =>
+  frameWith (mkIdent ``Indirection.Wp.hoare_ramified_fupd) s
 
 end HoareApply
 
