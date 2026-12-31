@@ -1,4 +1,5 @@
 landing_page = "Examples.TacticsTutorial"
+extra_js = ["literate/collapse.js"]
 
 [[targets]]
 module = "Examples.TacticsTutorial"

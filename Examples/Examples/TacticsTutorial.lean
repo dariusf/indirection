@@ -2,6 +2,7 @@ import Indirection.ProgramLogic.HeapLang.Rules
 import Indirection.ProgramLogic.HeapLang.Tactics
 import Examples.More.HoareProto
 
+-- collapse: Setup
 set_option doc.verso true
 set_option pp.fieldNotation false
 
@@ -13,17 +14,17 @@ open Generic
 
 variable {M : Type → Type} [∀ P, RA (M P)] [StdRA M]
 
+-- is this really necessary?
+open Lean Doc Elab in
+@[doc_code_block]
+def text (code : StrLit) : DocM (Block ElabInline ElabBlock) :=
+  pure (.code code.getString) -- end collapse
+
 /-!
 # Tactics for program proofs
 
 This tutorial describes tactics for proving Hoare triples about HeapLang programs.
 -/
-
--- is this really necessary?
-open Lean Doc Elab in
-@[doc_code_block]
-def text (code : StrLit) : DocM (Block ElabInline ElabBlock) :=
-  pure (.code code.getString)
 
 /-!
 ## Design principles
@@ -446,5 +447,3 @@ example {l : Loc} {R : HPred M} :
 - {lit}`fork` is not automated. Split the precondition and apply {name}`hoare_fork_bind`.
 - Normalisation may simplify the postcondition, for example turning a trivial equation into {lit}`True`.
 -/
-
-end Indirection.TacticsTutorial
